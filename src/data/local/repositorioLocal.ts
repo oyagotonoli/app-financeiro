@@ -69,6 +69,10 @@ class ColecaoLocal<T extends Entidade> implements Colecao<T> {
     await this.tabela.delete(id)
     this.notificador.avisar()
   }
+  async limpar() {
+    await this.tabela.clear()
+    this.notificador.avisar()
+  }
 }
 
 export function criarRepositorioLocal(nomeBanco = 'financeiro'): Repositorio {

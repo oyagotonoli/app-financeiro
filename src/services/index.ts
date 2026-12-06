@@ -5,6 +5,8 @@
 import type { Cartao, Categoria, Configuracao, Conta, Lancamento, Recorrencia } from '../domain/tipos'
 import type { Repositorio } from '../data/repositorio'
 import type { Ambiente } from './ambiente'
+import { servicoAjustes } from './ajustes'
+import { servicoBackup } from './backup'
 import { carregarDadosExemplo } from './exemplo'
 import { garantirDadosIniciais } from './inicializacao'
 import { servicoLancamentos } from './lancamentos'
@@ -23,11 +25,15 @@ export interface Dados {
 export function criarServicos(repo: Repositorio, amb: Ambiente) {
   const lancamentos = servicoLancamentos(repo, amb)
   const recorrencias = servicoRecorrencias(repo, amb, lancamentos)
+  const ajustes = servicoAjustes(repo, amb)
+  const backup = servicoBackup(repo, amb, () => recorrencias.estender())
 
   return {
     ambiente: amb,
     lancamentos,
     recorrencias,
+    ajustes,
+    backup,
 
     /** Ao abrir o app: cria o básico no primeiro uso e estende as séries sem fim. */
     async inicializar() {

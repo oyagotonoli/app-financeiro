@@ -42,6 +42,10 @@ class ColecaoMemoria<T extends Entidade> implements Colecao<T> {
     this.itens.delete(id)
     this.notificador.avisar()
   }
+  async limpar() {
+    this.itens = new Map()
+    this.notificador.avisar()
+  }
 }
 
 export function criarRepositorioMemoria(): Repositorio {

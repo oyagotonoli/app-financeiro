@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { mapaDeCategorias } from '../../domain/categorias'
 import { estaNoCiclo } from '../../domain/ciclo'
-import { formatarDataCurta, partes } from '../../domain/datas'
+import { precisaLembrarBackup } from '../../domain/backup'
+import { formatarDataCurta, hojeLocal, partes } from '../../domain/datas'
 import { faturasParaPagar } from '../../domain/fatura'
 import { ordenarMaisRecentes } from '../../domain/lancamento'
 import { calcularAgora, calcularProximoSalario } from '../../domain/rosquinhas'
@@ -18,10 +19,11 @@ interface Props {
   hoje: string
   onNovo: () => void
   onAbrir: (id: UUID) => void
+  onAjustes: () => void
 }
 
 /** Tela inicial (4.1): rosquinhas, botão de novo lançamento e lista do ciclo. */
-export function TelaInicio({ dados, hoje, onNovo, onAbrir }: Props) {
+export function TelaInicio({ dados, hoje, onNovo, onAbrir, onAjustes }: Props) {
   // useMemo: só recalcula quando os dados mudam, não a cada toque na tela.
   const calculo = useMemo(() => {
     const entrada = { hoje, ...dados }
@@ -39,14 +41,25 @@ export function TelaInicio({ dados, hoje, onNovo, onAbrir }: Props) {
 
   const pendentes = agora.creditosPendentes
   const salarioPendente = pendentes.find((l) => l.categoriaId === dados.config.categoriaSalarioId)
+  const { ultimoBackupEm } = dados.config
+  const lembrarBackup = precisaLembrarBackup(
+    ultimoBackupEm ? hojeLocal(new Date(ultimoBackupEm)) : null,
+    hoje,
+    dados.lancamentos.length > 0,
+  )
 
   return (
     <main className="pagina inicio">
       <header className="cabecalho">
-        <h1>Financeiro</h1>
-        <p className="suave">
-          Ciclo {formatarDataCurta(agora.ciclo.inicio)} a {formatarDataCurta(agora.ciclo.fim)}
-        </p>
+        <div>
+          <h1>Financeiro</h1>
+          <p className="suave">
+            Ciclo {formatarDataCurta(agora.ciclo.inicio)} a {formatarDataCurta(agora.ciclo.fim)}
+          </p>
+        </div>
+        <button className="botao-icone" onClick={onAjustes} aria-label="Ajustes">
+          ⚙︎
+        </button>
       </header>
 
       {pendentes.length > 0 && (
@@ -59,6 +72,13 @@ export function TelaInicio({ dados, hoje, onNovo, onAbrir }: Props) {
                 : `${pendentes.length} entradas não confirmadas`}
           </strong>
           <span>Só entra no disponível depois de confirmado. Toque para confirmar.</span>
+        </button>
+      )}
+
+      {lembrarBackup && (
+        <button className="alerta alerta-suave" onClick={onAjustes}>
+          <strong>{ultimoBackupEm ? 'Backup atrasado' : 'Nenhum backup ainda'}</strong>
+          <span>Os dados ficam só neste aparelho. Toque para fazer o backup.</span>
         </button>
       )}
 

@@ -229,3 +229,91 @@ describe('séries (recorrências e parcelas)', () => {
     expect((await servicos.carregar()).lancamentos).toHaveLength(antes)
   })
 })
+
+describe('ajustes (4.5)', () => {
+  it('saldo inicial (pode ser negativo) e saldo do banco para conferência', async () => {
+    await servicos.ajustes.definirSaldoInicial(-15000, '2026-12-01')
+    await servicos.ajustes.informarSaldoBanco(123456)
+    const { config } = await servicos.carregar()
+    expect(config).toMatchObject({ saldoInicial: -15000, dataInicio: '2026-12-01', saldoBancoInformado: 123456 })
+  })
+
+  it('dias do salário e do cartão aceitam só 1 a 31', async () => {
+    await servicos.ajustes.definirDiaSalario(5)
+    await expect(servicos.ajustes.definirDiaSalario(32)).rejects.toThrow(ErroValidacao)
+    const { cartoes } = await servicos.carregar()
+    await servicos.ajustes.definirDiasCartao(cartoes[0]!.id, 2, 10)
+    await expect(servicos.ajustes.definirDiasCartao(cartoes[0]!.id, 0, 10)).rejects.toThrow('fechamento')
+    const d = await servicos.carregar()
+    expect(d.config.diaSalario).toBe(5)
+    expect(d.cartoes[0]).toMatchObject({ diaFechamento: 2, diaVencimento: 10 })
+  })
+
+  it('cria principal com cor e sub que herda o tipo e não tem cor (L3)', async () => {
+    const pet = await servicos.ajustes.criarCategoria({ nome: 'Pet', cor: '#aa5500', tipo: 'despesa', categoriaPaiId: null })
+    const racao = await servicos.ajustes.criarCategoria({ nome: 'Ração', cor: '#ffffff', tipo: 'receita', categoriaPaiId: pet.id })
+    expect(racao).toMatchObject({ tipo: 'despesa', cor: null, categoriaPaiId: pet.id, ordem: pet.ordem + 1 })
+    const { categorias } = await servicos.carregar()
+    expect(categorias.at(-1)?.nome).toBe('Ração') // principal nova vai para o fim
+  })
+
+  it('não aceita nome repetido no mesmo grupo, nem principal sem cor', async () => {
+    await expect(
+      servicos.ajustes.criarCategoria({ nome: ' apartamento ', cor: '#000000', tipo: 'despesa', categoriaPaiId: null }),
+    ).rejects.toThrow('Já existe')
+    await expect(servicos.ajustes.criarCategoria({ nome: 'Pet', cor: null, tipo: 'despesa', categoriaPaiId: null })).rejects.toThrow(
+      'cor',
+    )
+  })
+
+  it('renomeia, muda cor e arquiva — mas protege a categoria do salário', async () => {
+    const { categorias, config } = await servicos.carregar()
+    const lazer = categorias.find((c) => c.nome === 'Lazer e compras')!
+    await servicos.ajustes.renomearCategoria(lazer.id, 'Lazer')
+    await servicos.ajustes.mudarCorCategoria(lazer.id, '#123456')
+    await servicos.ajustes.arquivarCategoria(lazer.id, true)
+    expect(await repo.categorias.obter(lazer.id)).toMatchObject({ nome: 'Lazer', cor: '#123456', arquivada: true })
+
+    const receitas = categorias.find((c) => c.nome === 'Receitas')!
+    await expect(servicos.ajustes.arquivarCategoria(config.categoriaSalarioId!, true)).rejects.toThrow('salário')
+    await expect(servicos.ajustes.arquivarCategoria(receitas.id, true)).rejects.toThrow('salário')
+  })
+})
+
+describe('backup (5.3)', () => {
+  it('exporta, apaga tudo e restaura igualzinho', async () => {
+    await servicos.lancamentos.criar(await dadosBase())
+    await servicos.ajustes.definirSaldoInicial(50000, '2026-12-01')
+    const antes = await servicos.carregar()
+
+    const json = await servicos.backup.gerarJson()
+    expect(json.nome).toBe('financeiro-backup-2026-12-10.json')
+    // Gerar não marca o backup como feito; só depois de salvo.
+    expect((await servicos.carregar()).config.ultimoBackupEm).toBeNull()
+
+    // Mexe nos dados depois do backup...
+    await servicos.lancamentos.criar({ ...(await dadosBase()), descricao: 'Depois do backup' })
+    await servicos.ajustes.definirSaldoInicial(0, '2026-12-01')
+
+    // ...e restaura.
+    const { backup, resumo } = servicos.backup.ler(json.conteudo)
+    expect(resumo).toMatchObject({ lancamentos: 1 })
+    await servicos.backup.restaurar(backup)
+
+    const depois = await servicos.carregar()
+    expect(depois.lancamentos).toEqual(antes.lancamentos)
+    expect(depois.categorias).toEqual(antes.categorias)
+    expect(depois.config).toEqual({ ...antes.config, ultimoBackupEm: json.momento })
+  })
+
+  it('arquivo inválido não apaga nada', async () => {
+    await servicos.lancamentos.criar(await dadosBase())
+    expect(() => servicos.backup.ler('{}')).toThrow('não é um backup')
+    expect((await servicos.carregar()).lancamentos).toHaveLength(1)
+  })
+
+  it('registrarBackup marca a data do último backup', async () => {
+    await servicos.backup.registrarBackup('2026-12-10T12:00:00.000Z')
+    expect((await servicos.carregar()).config.ultimoBackupEm).toBe('2026-12-10T12:00:00.000Z')
+  })
+})

@@ -313,7 +313,13 @@ function SeletorCategoria(props: {
     const visiveis = props.categorias.filter(
       (c) => (c.tipo === props.tipo && !c.arquivada) || c.id === props.valor,
     )
-    const principais = visiveis.filter((c) => c.categoriaPaiId === null)
+    // Uma principal aparece se ela mesma está visível ou se alguma sub dela está
+    // (ex.: a sub já escolhida num lançamento antigo, com a principal arquivada).
+    const principais = props.categorias.filter(
+      (c) =>
+        c.categoriaPaiId === null &&
+        (visiveis.includes(c) || visiveis.some((s) => s.categoriaPaiId !== null && categoriaPrincipal(s.id, mapa) === c.id)),
+    )
     return principais.map((p) => ({
       principal: p,
       subs: visiveis.filter((c) => c.categoriaPaiId !== null && categoriaPrincipal(c.id, mapa) === p.id),

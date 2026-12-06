@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { UUID } from '../domain/tipos'
 import { useDados, useServicos } from './contexto'
+import { TelaAjustes } from './telas/TelaAjustes'
 import { TelaInicio } from './telas/TelaInicio'
 import { TelaLancamento } from './telas/TelaLancamento'
 
@@ -8,7 +9,7 @@ import { TelaLancamento } from './telas/TelaLancamento'
  * Navegação simples por estado: qual tela está aberta. Um app de 4 telas não
  * precisa de biblioteca de rotas (como React Router); se crescer, dá para trocar.
  */
-type Tela = { nome: 'inicio' } | { nome: 'lancamento'; id: UUID | null }
+type Tela = { nome: 'inicio' } | { nome: 'lancamento'; id: UUID | null } | { nome: 'ajustes' }
 
 export function App() {
   const servicos = useServicos()
@@ -31,12 +32,17 @@ export function App() {
     )
   }
 
+  if (tela.nome === 'ajustes') {
+    return <TelaAjustes dados={dados} hoje={hoje} onFechar={() => setTela({ nome: 'inicio' })} />
+  }
+
   return (
     <TelaInicio
       dados={dados}
       hoje={hoje}
       onNovo={() => setTela({ nome: 'lancamento', id: null })}
       onAbrir={(id) => setTela({ nome: 'lancamento', id })}
+      onAjustes={() => setTela({ nome: 'ajustes' })}
     />
   )
 }

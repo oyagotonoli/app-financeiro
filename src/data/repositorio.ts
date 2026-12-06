@@ -21,6 +21,8 @@ export interface Colecao<T extends Entidade> {
   salvar(item: T): Promise<void>
   salvarVarios(itens: T[]): Promise<void>
   excluir(id: UUID): Promise<void>
+  /** Apaga todos os itens (usado ao restaurar um backup). */
+  limpar(): Promise<void>
 }
 
 export interface Repositorio {
