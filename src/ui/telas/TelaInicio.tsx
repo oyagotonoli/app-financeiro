@@ -13,6 +13,7 @@ import { CartaoFatura } from '../componentes/CartaoFatura'
 import { ListaLancamentos } from '../componentes/ListaLancamentos'
 import { Rosquinha } from '../componentes/Rosquinha'
 import { useServicos } from '../contexto'
+import { atualizarAgora, useNovaVersao } from '../pwa'
 
 interface Props {
   dados: Dados
@@ -41,6 +42,7 @@ export function TelaInicio({ dados, hoje, onNovo, onAbrir, onAjustes }: Props) {
 
   const pendentes = agora.creditosPendentes
   const salarioPendente = pendentes.find((l) => l.categoriaId === dados.config.categoriaSalarioId)
+  const novaVersao = useNovaVersao()
   const { ultimoBackupEm } = dados.config
   const lembrarBackup = precisaLembrarBackup(
     ultimoBackupEm ? hojeLocal(new Date(ultimoBackupEm)) : null,
@@ -72,6 +74,13 @@ export function TelaInicio({ dados, hoje, onNovo, onAbrir, onAjustes }: Props) {
                 : `${pendentes.length} entradas não confirmadas`}
           </strong>
           <span>Só entra no disponível depois de confirmado. Toque para confirmar.</span>
+        </button>
+      )}
+
+      {novaVersao && (
+        <button className="alerta alerta-info" onClick={atualizarAgora}>
+          <strong>Nova versão disponível</strong>
+          <span>Toque para atualizar. Seus dados não são afetados.</span>
         </button>
       )}
 

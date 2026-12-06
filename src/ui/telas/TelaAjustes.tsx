@@ -12,6 +12,7 @@ import { CampoValor } from '../componentes/CampoValor'
 import { Escolha } from '../componentes/Escolha'
 import { Segmentado } from '../componentes/Segmentado'
 import { useServicos } from '../contexto'
+import { estaInstalado, useArmazenamentoPersistente } from '../pwa'
 
 interface Props {
   dados: Dados
@@ -34,6 +35,7 @@ export function TelaAjustes({ dados, hoje, onFechar }: Props) {
       <SecaoCategorias categorias={dados.categorias} />
       {/* Depois de restaurar, volta ao início: os campos desta tela mostravam os dados antigos. */}
       <SecaoBackup dados={dados} hoje={hoje} onRestaurado={onFechar} />
+      <SecaoSobre />
     </main>
   )
 }
@@ -490,6 +492,41 @@ function SecaoBackup({ dados, hoje, onRestaurado }: { dados: Dados; hoje: DataIS
           ]}
           onCancelar={() => setRestaurando(null)}
         />
+      )}
+    </Quadro>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Sobre o app (instalação e segurança dos dados)
+// ---------------------------------------------------------------------------
+
+function SecaoSobre() {
+  const persistente = useArmazenamentoPersistente()
+  const instalado = estaInstalado()
+  return (
+    <Quadro titulo="Sobre o app">
+      <dl className="sobre">
+        <dt>Modo</dt>
+        <dd>{instalado ? 'App instalado na tela de início ✓' : 'Aberto no navegador'}</dd>
+        <dt>Proteção dos dados</dt>
+        <dd>
+          {persistente === 'verificando'
+            ? 'Verificando…'
+            : persistente === true
+              ? 'Armazenamento persistente ✓'
+              : persistente === false
+                ? 'Não garantida pelo navegador — mantenha o backup em dia'
+                : 'Este navegador não informa — mantenha o backup em dia'}
+        </dd>
+        <dt>Versão</dt>
+        <dd>{__BUILD_TIME__}</dd>
+      </dl>
+      {!instalado && (
+        <p className="conferencia-diferenca pequeno">
+          Para instalar no iPhone: no Safari, toque em Compartilhar → “Adicionar à Tela de Início”. Atenção: o app
+          instalado e o Safari NÃO compartilham dados. Se já lançou algo aqui, faça um backup e restaure no app instalado.
+        </p>
       )}
     </Quadro>
   )

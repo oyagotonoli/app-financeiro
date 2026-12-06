@@ -1,0 +1,19 @@
+{
+  // Verificação de tipos dos arquivos que rodam no NODE durante o build
+  // (configuração do Vite e plugin do service worker), separados do app,
+  // que roda no navegador.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "strict": true,
+    "noUnusedLocals": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["vite.config.ts", "pwa/*.ts"]
+}

@@ -830,3 +830,30 @@ form {
   border-top: 1px solid var(--borda);
   padding-top: 12px;
 }
+
+/* ---------- PWA ---------- */
+
+.alerta-info {
+  border-color: var(--primaria);
+  background: color-mix(in srgb, var(--primaria) 12%, var(--superficie));
+}
+
+.alerta-info strong {
+  color: var(--primaria);
+}
+
+.sobre {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.sobre dt {
+  color: var(--texto-suave);
+}
+
+.sobre dd {
+  margin: 0;
+}

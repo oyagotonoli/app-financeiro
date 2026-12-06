@@ -1,9 +1,10 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { serviceWorker } from './pwa/plugin'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), serviceWorker()],
   // Caminhos relativos: o app funciona em qualquer endereço do GitHub Pages
   // (ex.: https://usuario.github.io/app-financeiro/) sem precisar saber o nome do repositório.
   base: './',
