@@ -78,6 +78,19 @@ export function formatarDataCurta(data: DataISO): string {
   return `${String(p.dia).padStart(2, '0')}/${String(p.mes).padStart(2, '0')}`
 }
 
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+
+/** "2026-12" → "dez" */
+export function nomeDoMes(competencia: string): string {
+  return MESES[Number(competencia.slice(5, 7)) - 1] ?? competencia
+}
+
+/** 0 = domingo … 6 = sábado */
+export function diaDaSemana(data: DataISO): number {
+  const p = partes(data)
+  return new Date(Date.UTC(p.ano, p.mes - 1, p.dia)).getUTCDay()
+}
+
 /** A data de hoje no fuso do aparelho. Única função "impura" deste arquivo. */
 export function hojeLocal(agora: Date = new Date()): DataISO {
   return montar(agora.getFullYear(), agora.getMonth() + 1, agora.getDate())

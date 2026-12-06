@@ -351,3 +351,179 @@ form {
   text-align: center;
   padding-top: 40vh;
 }
+
+/* ---------- Rosquinhas (4.1) ---------- */
+
+:root {
+  --trilha: #e2e8f0; /* cor do "disponível/livre": o espaço que sobra no anel */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --trilha: #2a3a55;
+  }
+}
+
+.rosquinhas {
+  display: grid;
+  /* Lado a lado; em telas muito estreitas (< ~340px), uma embaixo da outra. */
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.rosquinha {
+  margin: 0;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.rosquinha-titulo {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.rosquinha-grafico {
+  position: relative;
+  width: 100%;
+  max-width: 220px;
+}
+
+.rosquinha-grafico svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.fatia {
+  cursor: pointer;
+  pointer-events: stroke; /* só o anel responde ao toque, não o miolo */
+  transition: stroke-width 0.15s;
+  outline: none;
+}
+
+.rosquinha-centro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+
+.rosquinha-centro strong {
+  font-size: clamp(0.85rem, 4.2vw, 1.2rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.rosquinha-centro-rotulo {
+  font-size: 0.7rem;
+  color: var(--texto-suave);
+}
+
+.rosquinha-centro.negativo,
+.rosquinha-centro.negativo .rosquinha-centro-rotulo {
+  color: var(--perigo);
+}
+
+.rosquinha-legenda {
+  min-height: 5em; /* altura fixa: o layout não "pula" ao tocar */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-size: 0.8rem;
+  gap: 2px;
+}
+
+.legenda-linha {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bolinha.listrada {
+  background: repeating-linear-gradient(45deg, #64748b 0 2px, #94a3b8 2px 4px);
+}
+
+/* ---------- Alerta e fatura ---------- */
+
+.alerta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--raio);
+  border: 1px solid var(--alerta);
+  background: color-mix(in srgb, var(--alerta) 12%, var(--superficie));
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.alerta strong {
+  color: var(--alerta);
+  font-size: 1rem;
+}
+
+.cartao-fatura {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cartao-fatura-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.cartao-fatura-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.botao-pequeno {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: none;
+  background: var(--primaria);
+  color: var(--primaria-texto);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quadro .botao-secundario {
+  margin-top: 8px;
+}
+
+/* Títulos com altura de 2 linhas: as duas rosquinhas ficam alinhadas
+   mesmo quando só um dos títulos quebra linha. */
+.rosquinha-titulo {
+  min-height: 2.7em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Reserva espaço para a barra de rolagem não cobrir os valores. */
+.lista {
+  scrollbar-gutter: stable;
+  padding-right: 6px;
+}

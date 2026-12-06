@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { criarRepositorioMemoria } from '../data/memoria/repositorioMemoria'
 import type { Repositorio } from '../data/repositorio'
 import type { DadosLancamento } from '../domain/lancamento'
+import { calcularAgora, calcularProximoSalario } from '../domain/rosquinhas'
 import type { Ambiente } from './ambiente'
 import { criarServicos, type Servicos } from './index'
 import { ErroValidacao } from './lancamentos'
@@ -76,6 +77,22 @@ describe('inicialização', () => {
   })
 })
 
+describe('dados de exemplo (seção 9)', () => {
+  it('geram as duas rosquinhas com valores coerentes', async () => {
+    await servicos.carregarDadosExemplo()
+    const d = await servicos.carregar()
+    const entrada = { hoje: '2026-12-10', config: d.config, cartoes: d.cartoes, categorias: d.categorias, lancamentos: d.lancamentos }
+    const agora = calcularAgora(entrada)
+    const prox = calcularProximoSalario(entrada)
+
+    expect(d.config.dataInicio).toBe('2026-11-25')
+    expect(agora.total).toBe(50000 + 598618)
+    expect(prox.total).toBe(598618)
+    // Próximo salário: fatura (480 + 450 + 52,42 + 92,19 + 150 + 185) + Trisul + Caixa
+    expect(prox.livre).toBe(598618 - (48000 + 45000 + 5242 + 9219 + 15000 + 18500) - 157424 - 120000)
+  })
+})
+
 describe('lançamentos', () => {
   it('criar, editar e excluir', async () => {
     const dados = await dadosBase()
@@ -115,6 +132,26 @@ describe('lançamentos', () => {
     const copia = await servicos.lancamentos.repetir(original.id)
     expect(copia).toMatchObject({ data: '2026-12-10', valor: 2270, repetidoDeId: original.id })
     expect((await servicos.carregar()).lancamentos).toHaveLength(2)
+  })
+
+  it('pagar fatura cria o débito ligado à fatura e não deixa pagar duas vezes', async () => {
+    const { cartoes } = await servicos.carregar()
+    const pedido = { cartaoId: cartoes[0]!.id, competencia: '2026-12', valor: 40000, data: '2026-12-25' }
+    const pagamento = await servicos.lancamentos.pagarFatura(pedido)
+    expect(pagamento).toMatchObject({
+      descricao: 'Fatura do cartão (dez)',
+      meio: 'conta',
+      categoriaId: null,
+      pagamentoDeFatura: { cartaoId: cartoes[0]!.id, competencia: '2026-12' },
+    })
+    await expect(servicos.lancamentos.pagarFatura(pedido)).rejects.toThrow('já foi paga')
+  })
+
+  it('pagar fatura com valor zero é erro de validação', async () => {
+    const { cartoes } = await servicos.carregar()
+    await expect(
+      servicos.lancamentos.pagarFatura({ cartaoId: cartoes[0]!.id, competencia: '2026-12', valor: 0, data: '2026-12-25' }),
+    ).rejects.toBeInstanceOf(ErroValidacao)
   })
 
   it('avisa as telas quando algo muda', async () => {

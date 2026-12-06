@@ -10,6 +10,8 @@ import {
   validarLancamento,
   type DadosLancamento,
 } from '../domain/lancamento'
+import { nomeDoMes } from '../domain/datas'
+import { criarPagamentoDeFatura } from '../domain/fatura'
 import type { Lancamento, UUID } from '../domain/tipos'
 import type { Repositorio } from '../data/repositorio'
 import type { Ambiente } from './ambiente'
@@ -63,6 +65,32 @@ export function servicoLancamentos(repo: Repositorio, amb: Ambiente) {
           l = editarLancamento(l, { ...dados, status: 'previsto' }, amb.agora())
         }
         l = confirmarLancamento(l, amb.agora())
+        await repo.lancamentos.salvar(l)
+        return l
+      })
+    },
+
+    /** Registra o pagamento de uma fatura fechada (débito na conta, 3.2). */
+    async pagarFatura(p: { cartaoId: UUID; competencia: string; valor: number; data: string }): Promise<Lancamento> {
+      return repo.transacao(async () => {
+        const cartao = await repo.cartoes.obter(p.cartaoId)
+        if (!cartao) throw new Error('Cartão não encontrado.')
+        const jaPaga = (await repo.lancamentos.listar()).some(
+          (l) =>
+            l.status === 'realizado' &&
+            l.pagamentoDeFatura?.cartaoId === p.cartaoId &&
+            l.pagamentoDeFatura.competencia === p.competencia,
+        )
+        if (jaPaga) throw new Error('Esta fatura já foi paga.')
+        let l: Lancamento
+        try {
+          l = criarPagamentoDeFatura(
+            { ...p, cartao, descricao: `Fatura do cartão (${nomeDoMes(p.competencia)})` },
+            { id: amb.gerarId(), agora: amb.agora() },
+          )
+        } catch (e) {
+          throw new ErroValidacao([e instanceof Error ? e.message : String(e)])
+        }
         await repo.lancamentos.salvar(l)
         return l
       })

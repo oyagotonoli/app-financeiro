@@ -99,3 +99,39 @@ export function statusFatura(fatura: ResumoFatura, hoje: DataISO): StatusFatura 
   if (fatura.pagamento) return 'paga'
   return hoje <= fatura.fechamento ? 'aberta' : 'fechada'
 }
+
+/** Faturas já fechadas, com valor e ainda não pagas: as que pedem o botão "Pagar". */
+export function faturasParaPagar(lancamentos: Lancamento[], cartoes: Cartao[], hoje: DataISO): ResumoFatura[] {
+  return resumirFaturas(lancamentos, cartoes).filter((f) => statusFatura(f, hoje) === 'fechada' && f.total > 0)
+}
+
+/**
+ * O pagamento da fatura é um débito REALIZADO na conta de pagamento do cartão,
+ * sem categoria e ligado à fatura (3.2) — para o gasto não contar duas vezes.
+ * O valor pode diferir do total do app (ex.: compras de terceiros, P1).
+ */
+export function criarPagamentoDeFatura(
+  p: { cartao: Cartao; competencia: string; valor: Centavos; data: DataISO; descricao: string },
+  c: { id: UUID; agora: string },
+): Lancamento {
+  if (!Number.isInteger(p.valor) || p.valor <= 0) throw new Error('Informe um valor maior que zero.')
+  partes(p.data)
+  return {
+    id: c.id,
+    criadoEm: c.agora,
+    atualizadoEm: c.agora,
+    meio: 'conta',
+    contaId: p.cartao.contaPagamentoId,
+    data: p.data,
+    descricao: p.descricao,
+    valor: p.valor,
+    tipo: 'debito',
+    categoriaId: null,
+    status: 'realizado',
+    observacao: null,
+    recorrenciaId: null,
+    numeroOcorrencia: null,
+    pagamentoDeFatura: { cartaoId: p.cartao.id, competencia: p.competencia },
+    repetidoDeId: null,
+  }
+}

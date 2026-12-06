@@ -5,6 +5,7 @@
 import type { Cartao, Categoria, Configuracao, Conta, Lancamento } from '../domain/tipos'
 import type { Repositorio } from '../data/repositorio'
 import type { Ambiente } from './ambiente'
+import { carregarDadosExemplo } from './exemplo'
 import { garantirDadosIniciais } from './inicializacao'
 import { servicoLancamentos } from './lancamentos'
 
@@ -23,6 +24,7 @@ export function criarServicos(repo: Repositorio, amb: Ambiente) {
     lancamentos: servicoLancamentos(repo, amb),
 
     inicializar: () => garantirDadosIniciais(repo, amb),
+    carregarDadosExemplo: () => carregarDadosExemplo(repo, amb),
 
     async carregar(): Promise<Dados> {
       const [config, contas, cartoes, categorias, lancamentos] = await Promise.all([

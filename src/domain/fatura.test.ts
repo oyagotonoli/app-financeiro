@@ -1,6 +1,49 @@
 import { describe, expect, it } from 'vitest'
-import { faturaDaCompra, resumirFaturas, statusFatura } from './fatura'
-import { cartao, naConta, noCartao, pagamentoFatura } from './testes/fabrica'
+import { criarPagamentoDeFatura, faturaDaCompra, faturasParaPagar, resumirFaturas, statusFatura } from './fatura'
+import { CONTA, cartao, naConta, noCartao, pagamentoFatura } from './testes/fabrica'
+
+describe('faturasParaPagar', () => {
+  const compras = [
+    noCartao({ data: '2026-12-10', valor: 40000 }), // fatura dez: fecha 24/12
+    noCartao({ data: '2026-12-26', valor: 5000 }), // fatura jan: ainda aberta
+  ]
+
+  it('só aparecem faturas fechadas e não pagas', () => {
+    expect(faturasParaPagar(compras, [cartao()], '2026-12-24')).toEqual([])
+    expect(faturasParaPagar(compras, [cartao()], '2026-12-25').map((f) => f.competencia)).toEqual(['2026-12'])
+  })
+
+  it('some depois de paga', () => {
+    const pagas = [...compras, pagamentoFatura('2026-12-25', 40000, '2026-12')]
+    expect(faturasParaPagar(pagas, [cartao()], '2026-12-25')).toEqual([])
+  })
+})
+
+describe('criarPagamentoDeFatura', () => {
+  it('é um débito realizado na conta do cartão, sem categoria e ligado à fatura', () => {
+    const l = criarPagamentoDeFatura(
+      { cartao: cartao(), competencia: '2026-12', valor: 40000, data: '2026-12-25', descricao: 'Fatura dez' },
+      { id: 'p1', agora: '2026-12-25T10:00:00Z' },
+    )
+    expect(l).toMatchObject({
+      meio: 'conta',
+      contaId: CONTA,
+      tipo: 'debito',
+      status: 'realizado',
+      categoriaId: null,
+      pagamentoDeFatura: { cartaoId: 'cartao-1', competencia: '2026-12' },
+    })
+  })
+
+  it('recusa valor zero', () => {
+    expect(() =>
+      criarPagamentoDeFatura(
+        { cartao: cartao(), competencia: '2026-12', valor: 0, data: '2026-12-25', descricao: 'x' },
+        { id: 'p1', agora: '' },
+      ),
+    ).toThrow()
+  })
+})
 
 const PADRAO = { diaFechamento: 24, diaVencimento: 25 }
 
