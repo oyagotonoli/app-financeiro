@@ -119,6 +119,16 @@ export type Recorrencia = Entidade &
     categoriaId: UUID | null
     /** Data da primeira ocorrência gerada. */
     dataInicio: DataISO
+    /**
+     * Dia do mês das ocorrências (pode mudar com "esta e as próximas").
+     * Dia inexistente no mês vira o último dia (L7).
+     */
+    dia: number
+    /**
+     * Quantas ocorrências já foram geradas. Serve para continuar a série sem
+     * recriar as que o usuário excluiu com "só esta".
+     */
+    ocorrenciasGeradas: number
     /** Obrigatória na variável; opcional na fixa; calculada na parcelada. */
     dataFim: DataISO | null
     /** Só no parcelado: total de parcelas (10 em "3/10"). */

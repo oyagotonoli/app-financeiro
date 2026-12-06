@@ -1,11 +1,14 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { categoriaPrincipal, mapaDeCategorias } from '../../domain/categorias'
 import { statusPadrao, type DadosLancamento } from '../../domain/lancamento'
-import type { Categoria, Lancamento, UUID } from '../../domain/tipos'
+import { rotuloParcela } from '../../domain/recorrencia'
+import type { Categoria, Lancamento, Recorrencia, UUID } from '../../domain/tipos'
 import type { Dados } from '../../services'
 import { ErroValidacao } from '../../services/lancamentos'
 import { nomeDoMes } from '../apresentacao'
+import { CampoRepeticao, paraRepeticao, REPETICAO_INICIAL, type EstadoRepeticao } from '../componentes/CampoRepeticao'
 import { CampoValor } from '../componentes/CampoValor'
+import { Escolha, type OpcaoEscolha } from '../componentes/Escolha'
 import { Segmentado } from '../componentes/Segmentado'
 import { useServicos } from '../contexto'
 
@@ -33,8 +36,13 @@ export function TelaLancamento({ dados, hoje, id, onFechar }: Props) {
   const [data, setData] = useState(existente?.data ?? hoje)
   const [previsto, setPrevisto] = useState(existente ? existente.status === 'previsto' : false)
   const [observacao, setObservacao] = useState(existente?.observacao ?? '')
+  const [repeticao, setRepeticao] = useState<EstadoRepeticao>(REPETICAO_INICIAL)
+  const [escolha, setEscolha] = useState<{ titulo: string; mensagem?: string; opcoes: OpcaoEscolha[] } | null>(null)
   const [erros, setErros] = useState<string[]>([])
   const [salvando, setSalvando] = useState(false)
+  const recorrencia = existente?.recorrenciaId
+    ? dados.recorrencias.find((r) => r.id === existente.recorrenciaId)
+    : undefined
 
   if (id && !existente) {
     // Foi excluído enquanto a tela estava aberta.
@@ -69,6 +77,7 @@ export function TelaLancamento({ dados, hoje, id, onFechar }: Props) {
   }
 
   async function executar(acao: () => Promise<unknown>) {
+    setEscolha(null)
     setSalvando(true)
     setErros([])
     try {
@@ -82,9 +91,43 @@ export function TelaLancamento({ dados, hoje, id, onFechar }: Props) {
 
   const salvar = (e: FormEvent) => {
     e.preventDefault()
-    void executar(() =>
-      existente ? servicos.lancamentos.editar(existente.id, montarDados()) : servicos.lancamentos.criar(montarDados()),
-    )
+    if (!existente) {
+      void executar(() => servicos.recorrencias.criar(montarDados(), paraRepeticao(repeticao)))
+    } else if (recorrencia) {
+      // Como num evento repetido do calendário (3.4).
+      setEscolha({
+        titulo: 'Aplicar a alteração a…',
+        mensagem: 'Lançamentos já realizados não mudam.',
+        opcoes: [
+          { rotulo: 'Só esta', onEscolher: () => void executar(() => servicos.lancamentos.editar(existente.id, montarDados())) },
+          {
+            rotulo: 'Esta e as próximas',
+            onEscolher: () => void executar(() => servicos.recorrencias.editarEstaEProximas(existente.id, montarDados())),
+          },
+        ],
+      })
+    } else {
+      void executar(() => servicos.lancamentos.editar(existente.id, montarDados()))
+    }
+  }
+
+  const excluir = () => {
+    if (!existente) return
+    if (recorrencia) {
+      setEscolha({
+        titulo: `Excluir "${existente.descricao}"`,
+        opcoes: [
+          { rotulo: 'Excluir só esta', perigo: true, onEscolher: () => void executar(() => servicos.lancamentos.excluir(existente.id)) },
+          {
+            rotulo: 'Excluir esta e as próximas previstas',
+            perigo: true,
+            onEscolher: () => void executar(() => servicos.recorrencias.excluirEstaEProximas(existente.id)),
+          },
+        ],
+      })
+    } else if (window.confirm(`Excluir "${existente.descricao}"?`)) {
+      void executar(() => servicos.lancamentos.excluir(existente.id))
+    }
   }
 
   const trocarTipo = (novo: Tipo) => {
@@ -107,6 +150,7 @@ export function TelaLancamento({ dados, hoje, id, onFechar }: Props) {
           ‹ Voltar
         </button>
         <h1>{existente ? 'Editar lançamento' : 'Novo lançamento'}</h1>
+        {existente && recorrencia && <p className="serie-info">{descreverSerie(existente, recorrencia)}</p>}
       </header>
 
       <form onSubmit={salvar}>
@@ -175,6 +219,8 @@ export function TelaLancamento({ dados, hoje, id, onFechar }: Props) {
           <textarea value={observacao} onChange={(e) => setObservacao(e.target.value)} rows={2} />
         </label>
 
+        {!existente && <CampoRepeticao estado={repeticao} onChange={setRepeticao} valor={valor} data={data} />}
+
         {erros.length > 0 && (
           <ul className="erros" role="alert">
             {erros.map((e) => (
@@ -187,10 +233,29 @@ export function TelaLancamento({ dados, hoje, id, onFechar }: Props) {
           Salvar
         </button>
 
-        {existente && <AcoesDoExistente lancamento={existente} salvando={salvando} executar={executar} montarDados={montarDados} />}
+        {existente && (
+          <AcoesDoExistente
+            lancamento={existente}
+            salvando={salvando}
+            executar={executar}
+            montarDados={montarDados}
+            onExcluir={excluir}
+          />
+        )}
       </form>
+
+      {escolha && <Escolha {...escolha} onCancelar={() => setEscolha(null)} />}
     </main>
   )
+}
+
+/** "Parcela 3 de 10" / "Todo mês, valor variável, até out/2027". */
+function descreverSerie(l: Lancamento, r: Recorrencia): string {
+  const parcela = rotuloParcela(l, r)
+  if (parcela) return `Parcela ${parcela.replace('/', ' de ')} · compra parcelada`
+  const valor = r.tipoRecorrencia === 'variavel' ? 'valor variável' : 'valor fixo'
+  const fim = r.dataFim ? `até ${nomeDoMes(r.dataFim.slice(0, 7))}/${r.dataFim.slice(0, 4)}` : 'sem data final'
+  return `Repete todo mês · ${valor} · ${fim}`
 }
 
 function AcoesDoExistente(props: {
@@ -198,6 +263,7 @@ function AcoesDoExistente(props: {
   salvando: boolean
   executar: (acao: () => Promise<unknown>) => Promise<void>
   montarDados: () => DadosLancamento
+  onExcluir: () => void
 }) {
   const servicos = useServicos()
   const { lancamento: l, salvando, executar } = props
@@ -227,9 +293,7 @@ function AcoesDoExistente(props: {
         type="button"
         className="botao-perigo"
         disabled={salvando}
-        onClick={() => {
-          if (window.confirm(`Excluir "${l.descricao}"?`)) void executar(() => servicos.lancamentos.excluir(l.id))
-        }}
+        onClick={props.onExcluir}
       >
         Excluir
       </button>

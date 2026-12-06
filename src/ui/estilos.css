@@ -527,3 +527,100 @@ form {
   scrollbar-gutter: stable;
   padding-right: 6px;
 }
+
+/* ---------- Recorrências e parcelas (etapa 4) ---------- */
+
+.marca-serie {
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.serie-info {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--primaria);
+}
+
+.repeticao {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 10px 12px 12px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.repeticao legend {
+  padding: 0 6px;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+.campos-lado-a-lado {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.dica {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+/* Painel de escolha (estilo "action sheet" do iPhone) */
+.escolha-fundo {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.4);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 10;
+}
+
+.escolha {
+  width: 100%;
+  max-width: 520px;
+  padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.escolha-grupo {
+  background: var(--superficie);
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+
+.escolha-cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.escolha-opcao {
+  width: 100%;
+  min-height: 54px;
+  border: none;
+  border-top: 1px solid var(--borda);
+  background: var(--superficie);
+  color: var(--primaria);
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+.escolha-opcao.perigo {
+  color: var(--perigo);
+}
+
+.escolha-cancelar {
+  border-radius: var(--raio);
+  border-top: none;
+  font-weight: 600;
+}

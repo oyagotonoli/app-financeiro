@@ -162,3 +162,70 @@ describe('lançamentos', () => {
     expect(avisos).toBe(1)
   })
 })
+
+describe('séries (recorrências e parcelas)', () => {
+  it('compra parcelada grava a recorrência e todas as parcelas juntas', async () => {
+    const dados = await dadosBase()
+    await servicos.recorrencias.criar(
+      { ...dados, valor: 450000 },
+      { tipo: 'parcelado', totalParcelas: 10, parcelaAtual: 1, valorInformado: 'total' },
+    )
+    const d = await servicos.carregar()
+    expect(d.recorrencias).toHaveLength(1)
+    expect(d.lancamentos).toHaveLength(10)
+  })
+
+  it('repetição inválida não grava nada', async () => {
+    const dados = await dadosBase()
+    await expect(
+      servicos.recorrencias.criar(dados, { tipo: 'recorrente', valorVaria: true, ate: null }),
+    ).rejects.toBeInstanceOf(ErroValidacao)
+    const d = await servicos.carregar()
+    expect(d.recorrencias).toEqual([])
+    expect(d.lancamentos).toEqual([])
+  })
+
+  it('"esta e as próximas" e depois "excluir esta e as próximas"', async () => {
+    const dados = await dadosBase()
+    await servicos.recorrencias.criar(
+      { ...dados, data: '2026-12-20', status: 'previsto' },
+      { tipo: 'recorrente', valorVaria: false, ate: '2027-05-31' },
+    )
+    let serie = (await servicos.carregar()).lancamentos.sort((a, b) => a.data.localeCompare(b.data))
+    expect(serie).toHaveLength(6)
+
+    await servicos.recorrencias.editarEstaEProximas(serie[2]!.id, { ...dados, data: serie[2]!.data, valor: 9999, status: 'previsto' })
+    serie = (await servicos.carregar()).lancamentos.sort((a, b) => a.data.localeCompare(b.data))
+    expect(serie.map((l) => l.valor)).toEqual([2270, 2270, 9999, 9999, 9999, 9999])
+
+    await servicos.recorrencias.excluirEstaEProximas(serie[4]!.id)
+    const d = await servicos.carregar()
+    expect(d.lancamentos).toHaveLength(4)
+    expect(d.recorrencias[0]?.dataFim).toBe('2027-03-20')
+  })
+
+  it('confirmar ocorrência de série variável com valor novo atualiza as próximas (L4)', async () => {
+    const dados = await dadosBase()
+    await servicos.recorrencias.criar(
+      { ...dados, data: '2026-12-20', valor: 120000, status: 'previsto' },
+      { tipo: 'recorrente', valorVaria: true, ate: '2027-02-28' },
+    )
+    const serie = (await servicos.carregar()).lancamentos.sort((a, b) => a.data.localeCompare(b.data))
+    await servicos.lancamentos.confirmar(serie[0]!.id, { ...dados, data: serie[0]!.data, valor: 118750 })
+    const depois = (await servicos.carregar()).lancamentos.sort((a, b) => a.data.localeCompare(b.data))
+    expect(depois.map((l) => [l.status, l.valor])).toEqual([
+      ['realizado', 118750],
+      ['previsto', 118750],
+      ['previsto', 118750],
+    ])
+  })
+
+  it('estender ao abrir o app não duplica ocorrências', async () => {
+    const dados = await dadosBase()
+    await servicos.recorrencias.criar(dados, { tipo: 'recorrente', valorVaria: false, ate: null })
+    const antes = (await servicos.carregar()).lancamentos.length
+    await servicos.inicializar()
+    await servicos.inicializar()
+    expect((await servicos.carregar()).lancamentos).toHaveLength(antes)
+  })
+})

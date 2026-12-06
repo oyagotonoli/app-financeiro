@@ -12,6 +12,7 @@ import {
 } from '../domain/lancamento'
 import { nomeDoMes } from '../domain/datas'
 import { criarPagamentoDeFatura } from '../domain/fatura'
+import { propagarValorConfirmado } from '../domain/recorrencia'
 import type { Lancamento, UUID } from '../domain/tipos'
 import type { Repositorio } from '../data/repositorio'
 import type { Ambiente } from './ambiente'
@@ -66,6 +67,17 @@ export function servicoLancamentos(repo: Repositorio, amb: Ambiente) {
         }
         l = confirmarLancamento(l, amb.agora())
         await repo.lancamentos.salvar(l)
+
+        // L4: numa série variável, as próximas previstas repetem o valor confirmado.
+        if (l.recorrenciaId) {
+          const r = await repo.recorrencias.obter(l.recorrenciaId)
+          const serie = (await repo.lancamentos.listar()).filter((x) => x.recorrenciaId === l.recorrenciaId)
+          const propagacao = r && propagarValorConfirmado(r, serie, l, amb.agora())
+          if (propagacao) {
+            await repo.recorrencias.salvar(propagacao.recorrencia)
+            await repo.lancamentos.salvarVarios(propagacao.alterados)
+          }
+        }
         return l
       })
     },

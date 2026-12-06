@@ -87,7 +87,13 @@ export function TelaInicio({ dados, hoje, onNovo, onAbrir }: Props) {
 
       <section className="quadro">
         <h2>Lançamentos do ciclo</h2>
-        <ListaLancamentos lancamentos={lista} categorias={dados.categorias} hoje={hoje} onAbrir={onAbrir} />
+        <ListaLancamentos
+          lancamentos={lista}
+          categorias={dados.categorias}
+          recorrencias={dados.recorrencias}
+          hoje={hoje}
+          onAbrir={onAbrir}
+        />
         {dados.lancamentos.length === 0 && <BotaoExemplo />}
       </section>
 
