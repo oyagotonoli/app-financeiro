@@ -72,6 +72,12 @@ export function mesDe(data: DataISO): string {
   return data.slice(0, 7)
 }
 
+/** "2026-12-25" → "25/12" */
+export function formatarDataCurta(data: DataISO): string {
+  const p = partes(data)
+  return `${String(p.dia).padStart(2, '0')}/${String(p.mes).padStart(2, '0')}`
+}
+
 /** A data de hoje no fuso do aparelho. Única função "impura" deste arquivo. */
 export function hojeLocal(agora: Date = new Date()): DataISO {
   return montar(agora.getFullYear(), agora.getMonth() + 1, agora.getDate())

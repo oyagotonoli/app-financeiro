@@ -1,16 +1,32 @@
+/* Cores e medidas em variáveis: mudar o tema é trocar estes valores. */
 :root {
-  --fundo: #f8fafc;
+  --fundo: #f1f5f9;
+  --superficie: #ffffff;
   --texto: #0f172a;
   --texto-suave: #64748b;
+  --borda: #e2e8f0;
+  --primaria: #2563eb;
+  --primaria-texto: #ffffff;
+  --sucesso: #16a34a;
+  --perigo: #dc2626;
+  --alerta: #d97706;
+  --raio: 14px;
   color-scheme: light dark;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fundo: #0f172a;
+    --fundo: #0b1120;
+    --superficie: #162033;
     --texto: #f1f5f9;
     --texto-suave: #94a3b8;
+    --borda: #26324a;
+    --primaria: #3b82f6;
+    --sucesso: #4ade80;
+    --perigo: #f87171;
+    --alerta: #fbbf24;
   }
 }
 
@@ -24,18 +40,314 @@ body {
   color: var(--texto);
 }
 
+h1 {
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+h2 {
+  font-size: 1rem;
+  margin: 0 0 8px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.suave {
+  color: var(--texto-suave);
+}
+
+.pequeno {
+  font-size: 0.8rem;
+}
+
+/* ---------- Página ---------- */
+
 .pagina {
   /* Respeita o "notch" e a barra inferior do iPhone */
-  padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
-  max-width: 480px;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  max-width: 520px;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.exemplo {
-  font-size: 1.25rem;
+.cabecalho p {
+  margin: 4px 0 0;
 }
 
-.versao {
-  color: var(--texto-suave);
+.cartao-resumo,
+.quadro {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 16px;
+}
+
+.cartao-resumo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.valor-grande {
+  font-size: 1.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rodape {
+  text-align: center;
+}
+
+/* ---------- Botões ---------- */
+
+.botao-principal,
+.botao-secundario,
+.botao-confirmar,
+.botao-perigo {
+  width: 100%;
+  min-height: 50px; /* alvo de toque confortável */
+  border-radius: var(--raio);
+  border: none;
+  font-weight: 600;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+.botao-principal {
+  background: var(--primaria);
+  color: var(--primaria-texto);
+}
+
+.botao-confirmar {
+  background: var(--sucesso);
+  color: #fff;
+}
+
+.botao-secundario {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+}
+
+.botao-perigo {
+  background: transparent;
+  color: var(--perigo);
+  border: 1px solid var(--perigo);
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+.botao-texto {
+  background: none;
+  border: none;
+  color: var(--primaria);
+  padding: 8px 0;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+/* ---------- Lista de lançamentos ---------- */
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  /* Rolagem interna: a lista rola dentro do quadro, a página fica parada. */
+  max-height: 55vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lista li + li {
+  border-top: 1px solid var(--borda);
+}
+
+.linha {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bolinha {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.linha-meio {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.linha-descricao,
+.linha-detalhe {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.linha-detalhe {
   font-size: 0.8rem;
+}
+
+.linha-direita {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.valor {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.valor.credito {
+  color: var(--sucesso);
+}
+
+.etiqueta {
+  font-size: 0.7rem;
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--texto-suave);
+  color: var(--texto-suave);
+}
+
+.etiqueta.atrasado {
+  border-color: var(--alerta);
+  color: var(--alerta);
+}
+
+.lista-vazia {
+  margin: 8px 0;
+}
+
+/* ---------- Formulário ---------- */
+
+.barra-topo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.campo-valor {
+  width: 100%;
+  font-size: 2.2rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 12px;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda);
+  background: var(--superficie);
+  font-variant-numeric: tabular-nums;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  /* 16px+ evita o zoom automático do Safari ao focar o campo */
+  font-size: 1.05rem;
+  color: var(--texto);
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--borda);
+  background: var(--superficie);
+  width: 100%;
+  min-height: 48px;
+}
+
+.campo-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.campo-check input {
+  width: 22px;
+  height: 22px;
+}
+
+.segmentado {
+  display: flex;
+  background: var(--borda);
+  border-radius: 12px;
+  padding: 3px;
+}
+
+.segmentado button {
+  flex: 1;
+  min-height: 42px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.segmentado button.ativo {
+  background: var(--superficie);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+}
+
+.aviso-fatura {
+  margin: 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--superficie);
+  border: 1px dashed var(--borda);
+}
+
+.erros {
+  margin: 0;
+  padding: 12px 12px 12px 28px;
+  border-radius: 10px;
+  color: var(--perigo);
+  border: 1px solid var(--perigo);
+}
+
+.acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.carregando,
+.erro-geral {
+  text-align: center;
+  padding-top: 40vh;
 }

@@ -1,0 +1,276 @@
+import { useMemo, useState, type FormEvent } from 'react'
+import { categoriaPrincipal, mapaDeCategorias } from '../../domain/categorias'
+import { statusPadrao, type DadosLancamento } from '../../domain/lancamento'
+import type { Categoria, Lancamento, UUID } from '../../domain/tipos'
+import type { Dados } from '../../services'
+import { ErroValidacao } from '../../services/lancamentos'
+import { nomeDoMes } from '../apresentacao'
+import { CampoValor } from '../componentes/CampoValor'
+import { Segmentado } from '../componentes/Segmentado'
+import { useServicos } from '../contexto'
+
+interface Props {
+  dados: Dados
+  hoje: string
+  /** null = novo lançamento */
+  id: UUID | null
+  onFechar: () => void
+}
+
+type Tipo = 'debito' | 'credito'
+type MeioEscolhido = 'conta' | 'cartao'
+
+/** Formulário rápido de novo / editar lançamento (4.2). */
+export function TelaLancamento({ dados, hoje, id, onFechar }: Props) {
+  const servicos = useServicos()
+  const existente = id ? dados.lancamentos.find((l) => l.id === id) : undefined
+
+  const [tipo, setTipo] = useState<Tipo>(existente?.tipo ?? 'debito')
+  const [valor, setValor] = useState(existente?.valor ?? 0)
+  const [descricao, setDescricao] = useState(existente?.descricao ?? '')
+  const [categoriaId, setCategoriaId] = useState<UUID | null>(existente?.categoriaId ?? null)
+  const [meio, setMeio] = useState<MeioEscolhido>(existente?.meio ?? 'conta')
+  const [data, setData] = useState(existente?.data ?? hoje)
+  const [previsto, setPrevisto] = useState(existente ? existente.status === 'previsto' : false)
+  const [observacao, setObservacao] = useState(existente?.observacao ?? '')
+  const [erros, setErros] = useState<string[]>([])
+  const [salvando, setSalvando] = useState(false)
+
+  if (id && !existente) {
+    // Foi excluído enquanto a tela estava aberta.
+    return (
+      <main className="pagina">
+        <p>Lançamento não encontrado.</p>
+        <button className="botao-secundario" onClick={onFechar}>
+          Voltar
+        </button>
+      </main>
+    )
+  }
+
+  const ehPagamentoDeFatura = existente?.pagamentoDeFatura != null
+
+  function montarDados(): DadosLancamento {
+    // L9: a interface do MVP assume uma conta e um cartão.
+    const meioCompleto =
+      meio === 'conta'
+        ? { meio: 'conta' as const, contaId: existente?.meio === 'conta' ? existente.contaId : dados.contas[0]!.id }
+        : { meio: 'cartao' as const, cartaoId: existente?.meio === 'cartao' ? existente.cartaoId : dados.cartoes[0]!.id }
+    return {
+      ...meioCompleto,
+      tipo,
+      valor,
+      descricao,
+      categoriaId,
+      data,
+      status: previsto ? 'previsto' : 'realizado',
+      observacao: observacao || null,
+    }
+  }
+
+  async function executar(acao: () => Promise<unknown>) {
+    setSalvando(true)
+    setErros([])
+    try {
+      await acao()
+      onFechar()
+    } catch (e) {
+      setErros(e instanceof ErroValidacao ? e.mensagens : [String(e)])
+      setSalvando(false)
+    }
+  }
+
+  const salvar = (e: FormEvent) => {
+    e.preventDefault()
+    void executar(() =>
+      existente ? servicos.lancamentos.editar(existente.id, montarDados()) : servicos.lancamentos.criar(montarDados()),
+    )
+  }
+
+  const trocarTipo = (novo: Tipo) => {
+    setTipo(novo)
+    // Categoria de despesa não serve para crédito e vice-versa.
+    const atual = dados.categorias.find((c) => c.id === categoriaId)
+    if (atual && atual.tipo !== (novo === 'debito' ? 'despesa' : 'receita')) setCategoriaId(null)
+  }
+
+  const trocarData = (nova: string) => {
+    setData(nova)
+    // Num lançamento novo, data futura sugere "previsto" (o usuário pode mudar).
+    if (!existente && nova) setPrevisto(statusPadrao(nova, hoje) === 'previsto')
+  }
+
+  return (
+    <main className="pagina formulario">
+      <header className="barra-topo">
+        <button type="button" className="botao-texto" onClick={onFechar}>
+          ‹ Voltar
+        </button>
+        <h1>{existente ? 'Editar lançamento' : 'Novo lançamento'}</h1>
+      </header>
+
+      <form onSubmit={salvar}>
+        <Segmentado
+          rotulo="Tipo"
+          valor={tipo}
+          onChange={trocarTipo}
+          opcoes={[
+            { valor: 'debito', rotulo: 'Débito' },
+            { valor: 'credito', rotulo: 'Crédito' },
+          ]}
+        />
+
+        <CampoValor valor={valor} onChange={setValor} autoFocus={!existente} />
+
+        <label className="campo">
+          <span>Descrição</span>
+          <input
+            value={descricao}
+            onChange={(e) => setDescricao(e.target.value)}
+            placeholder="Ex.: Uber"
+            autoCapitalize="sentences"
+          />
+        </label>
+
+        {ehPagamentoDeFatura ? (
+          <p className="aviso-fatura">
+            Pagamento da fatura de {nomeDoMes(existente!.pagamentoDeFatura!.competencia)} — não tem categoria (3.2).
+          </p>
+        ) : (
+          <label className="campo">
+            <span>Categoria</span>
+            <SeletorCategoria
+              categorias={dados.categorias}
+              tipo={tipo === 'debito' ? 'despesa' : 'receita'}
+              valor={categoriaId}
+              onChange={setCategoriaId}
+            />
+          </label>
+        )}
+
+        {!ehPagamentoDeFatura && (
+          <Segmentado
+            rotulo="Meio"
+            valor={meio}
+            onChange={setMeio}
+            opcoes={[
+              { valor: 'conta', rotulo: 'Conta corrente' },
+              { valor: 'cartao', rotulo: 'Cartão' },
+            ]}
+          />
+        )}
+
+        <label className="campo">
+          <span>Data</span>
+          <input type="date" value={data} onChange={(e) => trocarData(e.target.value)} required />
+        </label>
+
+        <label className="campo-check">
+          <input type="checkbox" checked={previsto} onChange={(e) => setPrevisto(e.target.checked)} />
+          <span>Previsto (ainda não {tipo === 'debito' ? 'pago' : 'recebido'})</span>
+        </label>
+
+        <label className="campo">
+          <span>Observação (opcional)</span>
+          <textarea value={observacao} onChange={(e) => setObservacao(e.target.value)} rows={2} />
+        </label>
+
+        {erros.length > 0 && (
+          <ul className="erros" role="alert">
+            {erros.map((e) => (
+              <li key={e}>{e}</li>
+            ))}
+          </ul>
+        )}
+
+        <button type="submit" className="botao-principal" disabled={salvando}>
+          Salvar
+        </button>
+
+        {existente && <AcoesDoExistente lancamento={existente} salvando={salvando} executar={executar} montarDados={montarDados} />}
+      </form>
+    </main>
+  )
+}
+
+function AcoesDoExistente(props: {
+  lancamento: Lancamento
+  salvando: boolean
+  executar: (acao: () => Promise<unknown>) => Promise<void>
+  montarDados: () => DadosLancamento
+}) {
+  const servicos = useServicos()
+  const { lancamento: l, salvando, executar } = props
+
+  return (
+    <div className="acoes">
+      {l.status === 'previsto' && (
+        <button
+          type="button"
+          className="botao-confirmar"
+          disabled={salvando}
+          // Confirma com o que está no formulário: dá para ajustar o valor antes.
+          onClick={() => void executar(() => servicos.lancamentos.confirmar(l.id, props.montarDados()))}
+        >
+          {l.tipo === 'debito' ? 'Confirmar pagamento' : 'Confirmar recebimento'}
+        </button>
+      )}
+      <button
+        type="button"
+        className="botao-secundario"
+        disabled={salvando}
+        onClick={() => void executar(() => servicos.lancamentos.repetir(l.id))}
+      >
+        Repetir lançamento (hoje)
+      </button>
+      <button
+        type="button"
+        className="botao-perigo"
+        disabled={salvando}
+        onClick={() => {
+          if (window.confirm(`Excluir "${l.descricao}"?`)) void executar(() => servicos.lancamentos.excluir(l.id))
+        }}
+      >
+        Excluir
+      </button>
+    </div>
+  )
+}
+
+/** Lista as categorias do tipo certo, agrupando subcategorias sob a principal. */
+function SeletorCategoria(props: {
+  categorias: Categoria[]
+  tipo: 'despesa' | 'receita'
+  valor: UUID | null
+  onChange: (id: UUID | null) => void
+}) {
+  const grupos = useMemo(() => {
+    const mapa = mapaDeCategorias(props.categorias)
+    const visiveis = props.categorias.filter(
+      (c) => (c.tipo === props.tipo && !c.arquivada) || c.id === props.valor,
+    )
+    const principais = visiveis.filter((c) => c.categoriaPaiId === null)
+    return principais.map((p) => ({
+      principal: p,
+      subs: visiveis.filter((c) => c.categoriaPaiId !== null && categoriaPrincipal(c.id, mapa) === p.id),
+    }))
+  }, [props.categorias, props.tipo, props.valor])
+
+  return (
+    <select value={props.valor ?? ''} onChange={(e) => props.onChange(e.target.value || null)}>
+      <option value="" disabled>
+        Escolha…
+      </option>
+      {grupos.map(({ principal, subs }) => (
+        <optgroup key={principal.id} label={principal.nome}>
+          <option value={principal.id}>{principal.nome} (geral)</option>
+          {subs.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.nome}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </select>
+  )
+}

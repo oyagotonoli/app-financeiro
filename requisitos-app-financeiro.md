@@ -108,7 +108,7 @@ Ela contém exatamente estes elementos:
      - Total = salário previsto.
      - Fatias **(C4)**: a fatura do cartão em aberto (lançamentos realizados **e** previstos dela) por categoria, mais os **débitos previstos da conta corrente** no próximo ciclo (Trisul, Caixa…), mais "Livre". Recorrências pagas no cartão (adestrador, assinaturas) entram só pela fatura, nunca duas vezes.
      - **Centro:** o valor livre. Se ficar negativo, mostra "Faltam R$ X" em vermelho.
-   - **Alerta "Salário não confirmado" (C5):** aparece na tela inicial quando o salário previsto já passou da data e ainda não foi confirmado.
+   - **Alerta "Salário não confirmado" (C5, D3):** aparece na tela inicial a partir do **próprio dia** do salário previsto, enquanto ele não for confirmado.
    - Tocar numa fatia mostra a categoria e o valor.
 2. **Botão "Novo lançamento"** em destaque.
 3. **Quadro de lançamentos com rolagem interna**: a lista dos lançamentos do ciclo, do mais recente ao mais antigo. Cada linha mostra a data, a descrição, a **categoria (com a cor dela)**, o meio (conta ou cartão), o valor e se é previsto ou realizado. Tocar numa linha abre a edição.
@@ -145,7 +145,9 @@ Ela contém exatamente estes elementos:
 - Armazenamento local no navegador, de preferência **IndexedDB**.
 - **Valores em centavos** (inteiros), nunca em ponto flutuante.
 - Datas em ISO 8601 e identificador único (UUID) em toda entidade.
-- Entidades: `Lancamento`, `Categoria`, `Conta`, `Cartao`, `Fatura`, `Recorrencia` (com tipo: variável, fixa ou parcelada) e `Configuracao`.
+- Entidades armazenadas: `Lancamento`, `Categoria`, `Conta`, `Cartao`, `Recorrencia` (com tipo: variável, fixa ou parcelada) e `Configuracao`.
+- **(D1)** A `Fatura` é **calculada**, não armazenada: o total vem das compras no cartão; "paga" vem de um débito em conta marcado como pagamento dela; "aberta/fechada" vem da data de hoje.
+- **(D2)** A `Configuracao` guarda a **categoria do salário** (padrão: subcategoria "Salário"), usada no total de "Próximo salário" e no alerta.
 - **(L9)** O modelo suporta várias contas e vários cartões. A interface do MVP assume uma conta corrente e um cartão.
 
 ### 5.3 Backup
@@ -235,6 +237,14 @@ Decisões tomadas em 06/12/2026, na revisão do plano. Elas prevalecem sobre qua
 | L7 | Dias 29 a 31 e fins de semana | Dia inexistente no mês vira o **último dia do mês**. Fins de semana e feriados **não deslocam** datas no MVP. |
 | L8 | Formatos de backup | **Importação pelo JSON** (restauração fiel). O xlsx, com uma aba por entidade, é para ler no Numbers. CSV é opcional. |
 | L9 | Quantidade de contas e cartões | O modelo suporta vários; a interface do MVP assume **uma conta e um cartão**. |
+
+### Ajustes da etapa 1
+
+| # | Assunto | Decisão |
+|---|---|---|
+| D1 | Entidade `Fatura` | **Calculada, não armazenada.** Total = compras no cartão (realizadas e previstas, menos estornos). Paga = existe débito realizado em conta marcado como pagamento dela. Aberta/fechada = comparação com a data de fechamento. Evita uma segunda "verdade" que poderia ficar desatualizada. |
+| D2 | Identificar o salário | A `Configuracao` guarda a **categoria do salário** (padrão: subcategoria "Salário"). |
+| D3 | Quando avisar "Salário não confirmado" | A partir do **próprio dia** do salário. Na lista, a marca "atrasado" continua valendo só a partir do dia seguinte. |
 
 ### Riscos do iPhone (registrados para referência)
 

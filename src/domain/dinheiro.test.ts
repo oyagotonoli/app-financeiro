@@ -1,5 +1,22 @@
 import { describe, expect, it } from 'vitest'
-import { formatarReais } from './dinheiro'
+import { centavosDeDigitos, formatarReais } from './dinheiro'
+
+describe('centavosDeDigitos (campo de valor estilo app de banco)', () => {
+  it('os dígitos entram pela direita', () => {
+    expect(centavosDeDigitos('1')).toBe(1)
+    expect(centavosDeDigitos('123')).toBe(123)
+    expect(centavosDeDigitos('2270')).toBe(2270)
+  })
+
+  it('ignora o que não é dígito (ex.: texto já formatado)', () => {
+    expect(centavosDeDigitos('R$ 1.234,56')).toBe(123456)
+  })
+
+  it('campo vazio é zero', () => {
+    expect(centavosDeDigitos('')).toBe(0)
+    expect(centavosDeDigitos('000')).toBe(0)
+  })
+})
 
 describe('formatarReais', () => {
   it('formata no padrão brasileiro com milhar e centavos', () => {

@@ -12,6 +12,16 @@ const formatador = new Intl.NumberFormat('pt-BR', {
   currency: 'BRL',
 })
 
+/**
+ * Campo de valor "estilo app de banco": o usuário só digita números e eles
+ * entram pela direita. "1", "12", "123" → R$ 0,01, R$ 0,12, R$ 1,23.
+ * Qualquer caractere que não seja dígito é ignorado.
+ */
+export function centavosDeDigitos(texto: string): Centavos {
+  const digitos = texto.replace(/\D/g, '').replace(/^0+/, '').slice(0, 11) // até R$ 999 milhões
+  return digitos === '' ? 0 : Number(digitos)
+}
+
 /** 123456 → "R$ 1.234,56" */
 export function formatarReais(valor: Centavos): string {
   if (!Number.isInteger(valor)) {
