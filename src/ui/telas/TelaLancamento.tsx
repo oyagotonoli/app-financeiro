@@ -171,7 +171,7 @@ export function TelaLancamento({ dados, hoje, id, onFechar }: Props) {
           <input
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
-            placeholder="Ex.: Uber"
+            placeholder="Ex.: Refeição"
             autoCapitalize="sentences"
           />
         </label>
