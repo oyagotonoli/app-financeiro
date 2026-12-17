@@ -35,7 +35,29 @@ export function servicoBackup(repo: Repositorio, amb: Ambiente, aposRestaurar: (
     return { configuracao, contas, cartoes, categorias, recorrencias, lancamentos }
   }
 
+  async function substituir(d: DadosBackup, esperado?: string) {
+    await repo.transacao(async () => {
+      if (esperado !== undefined && JSON.stringify(await dadosAtuais()) !== esperado)
+        throw new Error('Dados locais alterados')
+      await Promise.all([
+        repo.lancamentos.limpar(),
+        repo.recorrencias.limpar(),
+        repo.categorias.limpar(),
+        repo.cartoes.limpar(),
+        repo.contas.limpar(),
+      ])
+      await repo.contas.salvarVarios(d.contas)
+      await repo.cartoes.salvarVarios(d.cartoes)
+      await repo.categorias.salvarVarios(d.categorias)
+      await repo.recorrencias.salvarVarios(d.recorrencias)
+      await repo.lancamentos.salvarVarios(d.lancamentos)
+      await repo.configuracao.salvar(d.configuracao)
+    })
+  }
+
   return {
+    snapshot: () => repo.transacao(dadosAtuais),
+    substituir,
     /**
      * Gera o JSON. NÃO marca o backup como feito: a tela chama
      * `registrarBackup` só depois que o arquivo foi salvo/compartilhado
@@ -77,22 +99,7 @@ export function servicoBackup(repo: Repositorio, amb: Ambiente, aposRestaurar: (
      */
     async restaurar(backup: Backup) {
       const d = backup.dados
-      await repo.transacao(async () => {
-        await Promise.all([
-          repo.lancamentos.limpar(),
-          repo.recorrencias.limpar(),
-          repo.categorias.limpar(),
-          repo.cartoes.limpar(),
-          repo.contas.limpar(),
-        ])
-        await repo.contas.salvarVarios(d.contas)
-        await repo.cartoes.salvarVarios(d.cartoes)
-        await repo.categorias.salvarVarios(d.categorias)
-        await repo.recorrencias.salvarVarios(d.recorrencias)
-        await repo.lancamentos.salvarVarios(d.lancamentos)
-        // Acabou de restaurar um backup: ele é, por definição, o último backup.
-        await repo.configuracao.salvar({ ...d.configuracao, ultimoBackupEm: backup.exportadoEm })
-      })
+      await substituir({ ...d, configuracao: { ...d.configuracao, ultimoBackupEm: backup.exportadoEm } })
       // Um backup antigo pode ter séries que precisam ser estendidas até hoje.
       await aposRestaurar()
     },

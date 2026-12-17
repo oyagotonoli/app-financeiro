@@ -1,6 +1,6 @@
 # Requisitos — App Gestor Financeiro Pessoal
 
-Versão 1.1 · 06/12/2026 · Autor: Yago (com apoio do Claude)
+Versão 2.0 · 16/12/2026 · Autor: Yago (com apoio do Claude)
 
 > **Novidades da v1.1:** inclui as decisões da revisão do plano (seção 11). Os trechos afetados nas seções 3 a 5 foram ajustados e indicam a decisão correspondente, por exemplo "(C4)".
 
@@ -17,7 +17,7 @@ O app é **uso pessoal e projeto de aprendizado**. Não haverá distribuição n
 
 - **Sem integração bancária.** Nenhuma API, Open Finance ou conexão com banco. Todo dado entra manualmente.
 - **O app é a fonte da verdade.** Se o saldo não bater com o banco, o usuário corrige os lançamentos. Não existe ajuste automático.
-- **Dados só no aparelho.** Sem nuvem, sem login e sem servidor de dados nesta versão.
+- **Local por padrão.** Sincronização opcional após login e confirmação explícita (seção 12).
 - **Preparado para crescer.** A arquitetura deve permitir, no futuro, trocar o armazenamento local por nuvem com login sem reescrever as telas (ver seção 8).
 - **Dinheiro de terceiros fica fora.** O aluguel da casa do pai, a caixinha de reformas, os repasses ligados a ele e as compras de terceiros no cartão do usuário não são lançados. Ver a premissa P1.
 
@@ -139,7 +139,7 @@ Ela contém exatamente estes elementos:
 - **PWA** (app web instalável) para uso no **iPhone via Safari → "Adicionar à Tela de Início"**. Não é app de loja.
 - Layout mobile-first e uso confortável com uma mão.
 - Funcionar **offline** depois de instalado.
-- Para instalar no iPhone, o app precisa ser servido por HTTPS. Sugira uma hospedagem estática gratuita (ex.: GitHub Pages, Vercel ou Netlify) e explique os passos. Os dados continuam só no aparelho.
+- Para instalar no iPhone, o app precisa ser servido por HTTPS. Sugira uma hospedagem estática gratuita (ex.: GitHub Pages, Vercel ou Netlify) e explique os passos. A hospedagem estática é separada da sincronização.
 
 ### 5.2 Dados
 - Armazenamento local no navegador, de preferência **IndexedDB**.
@@ -170,7 +170,7 @@ Telas 4.1, 4.2 e 4.5 (saldo, configurações do ciclo e backup), regras 3.1 a 3.
 - Tetos por categoria com alerta de estouro.
 - Importação de extrato CSV ou OFX.
 - Recorrência semanal (ex.: commute) **(L6)**.
-- Nuvem, login e sincronização entre aparelhos.
+- Login e sincronização foram antecipados para a versão 2.0 (seção 12).
 
 ## 7. Premissas conhecidas
 
@@ -251,4 +251,16 @@ Decisões tomadas em 06/12/2026, na revisão do plano. Elas prevalecem sobre qua
 - O Safari e o app instalado na tela de início **não compartilham dados**. Use sempre o app instalado.
 - Os dados ficam presos ao endereço do site. Trocar de hospedagem exige restaurar pelo backup JSON.
 - Apagar o ícone do app apaga os dados. Por isso o lembrete de backup de 7 dias é essencial. O app pedirá armazenamento persistente (`navigator.storage.persist()`).
-- No GitHub Pages gratuito, o **código** fica público. Os **dados** nunca saem do aparelho.
+- No GitHub Pages gratuito, o **código** fica público. As bases locais não são publicadas. A sincronização envia uma cópia ao Supabase quando ativada.
+
+## 12. Web e sincronização · versão 2.0
+
+Aprovação de 16/12/2026. Esta seção atualiza as restrições da versão 1.1 para desktop e nuvem.
+
+- W1. Mesmo aplicativo e endereço. Layout compacto no iPhone e painel com menu lateral em janelas de pelo menos 940 px.
+- W2. Visão do ciclo com rosquinhas, saldos, últimos realizados e agenda. Consultas de lançamentos, faturas, séries e relatórios. Ajustes e cadastro compartilhados.
+- S1. Login opcional por e-mail e senha em dispositivos pessoais. Banco local disponível offline. Confirmação antes do primeiro envio ou substituição.
+- S2. Sincronização de toda a base financeira por conta. Alterações concorrentes exigem escolha explícita da versão a preservar. Exportações manuais continuam disponíveis.
+- S3. Um usuário por perfil local. Encerrar sessão mantém dados no aparelho. Não usar em computador compartilhado.
+
+Detalhes e critérios de aceite em [Guia funcional](docs/funcional.md) e [Manual técnico](docs/tecnica.md).

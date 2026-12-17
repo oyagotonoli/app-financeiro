@@ -13,6 +13,7 @@ export interface FatiaVisual {
 }
 
 interface Props {
+  contexto?: string
   titulo: string
   fatias: FatiaVisual[]
   /** O que sobra: disponível ou livre. Negativo = "Faltam R$ X". */
@@ -32,7 +33,7 @@ const CIRCUNFERENCIA = 2 * Math.PI * RAIO
  * `stroke-dasharray` diz "pinte X de comprimento e pule o resto", e o
  * `stroke-dashoffset` empurra o começo para depois da fatia anterior.
  */
-export function Rosquinha({ titulo, fatias, restante, rotuloRestante }: Props) {
+export function Rosquinha({ contexto, titulo, fatias, restante, rotuloRestante }: Props) {
   const [selecionada, setSelecionada] = useState<string | null>(null)
   const idListras = useId()
 
@@ -59,7 +60,18 @@ export function Rosquinha({ titulo, fatias, restante, rotuloRestante }: Props) {
 
   return (
     <figure className="rosquinha">
-      <figcaption className="rosquinha-titulo">{titulo}</figcaption>
+      <figcaption className="rosquinha-titulo">
+        {titulo}
+        {contexto && (
+          <>
+            <strong className={negativo ? 'vencido' : ''}>
+              {negativo ? 'Faltam ' : rotuloRestante + ' '}
+              {formatarReais(Math.abs(restante))}
+            </strong>
+            <small className="suave">{contexto}</small>
+          </>
+        )}
+      </figcaption>
       <div className="rosquinha-grafico">
         <svg viewBox="0 0 120 120" role="img" aria-label={`${titulo}: ${rotuloRestante} ${formatarReais(restante)}`}>
           <defs>
@@ -94,27 +106,50 @@ export function Rosquinha({ titulo, fatias, restante, rotuloRestante }: Props) {
           </g>
         </svg>
         <div className={negativo ? 'rosquinha-centro negativo' : 'rosquinha-centro'}>
-          <span className="rosquinha-centro-rotulo">{negativo ? 'Faltam' : rotuloRestante}</span>
-          <strong>{formatarReais(Math.abs(restante))}</strong>
+          {contexto ? (
+            <strong>{negativo ? 'Déficit' : base ? Math.round((100 * restante) / base) + '%' : '—'}</strong>
+          ) : (
+            <>
+              <span className="rosquinha-centro-rotulo">{negativo ? 'Faltam' : rotuloRestante}</span>
+              <strong>{formatarReais(Math.abs(restante))}</strong>
+            </>
+          )}
         </div>
       </div>
-      <div className="rosquinha-legenda" aria-live="polite">
-        {escolhida ? (
-          <>
-            <span className="legenda-linha">
-              <span
-                className={escolhida.listrado ? 'bolinha listrada' : 'bolinha'}
-                style={escolhida.listrado ? undefined : { background: escolhida.cor }}
-              />
-              <span className="legenda-rotulo">{escolhida.rotulo}</span>
-            </span>
-            <strong>{formatarReais(escolhida.valor)}</strong>
-            {escolhida.detalhe && <span className="suave">{escolhida.detalhe}</span>}
-          </>
-        ) : (
-          <span className="suave">Toque numa fatia</span>
-        )}
-      </div>
+      {contexto ? (
+        <div className="detalhes-anel">
+          {fatias.map((f) => (
+            <div key={f.chave}>
+              <i style={{ background: f.cor }} />
+              {f.rotulo}
+              <b>{formatarReais(f.valor)}</b>
+            </div>
+          ))}
+          {escolhida && (
+            <small>
+              {escolhida.rotulo} · {formatarReais(escolhida.valor)} {escolhida.detalhe}
+            </small>
+          )}
+        </div>
+      ) : (
+        <div className="rosquinha-legenda" aria-live="polite">
+          {escolhida ? (
+            <>
+              <span className="legenda-linha">
+                <span
+                  className={escolhida.listrado ? 'bolinha listrada' : 'bolinha'}
+                  style={escolhida.listrado ? undefined : { background: escolhida.cor }}
+                />
+                <span className="legenda-rotulo">{escolhida.rotulo}</span>
+              </span>
+              <strong>{formatarReais(escolhida.valor)}</strong>
+              {escolhida.detalhe && <span className="suave">{escolhida.detalhe}</span>}
+            </>
+          ) : (
+            <span className="suave">Toque numa fatia</span>
+          )}
+        </div>
+      )}
     </figure>
   )
 }

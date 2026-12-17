@@ -1,7 +1,7 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { serviceWorker } from './pwa/plugin'
+import { serviceWorker } from './pwa/plugin.ts'
 
 export default defineConfig({
   plugins: [react(), serviceWorker()],
@@ -10,11 +10,9 @@ export default defineConfig({
   base: './',
   // Data/hora do build, exibida no app para conferir se o iPhone já pegou a versão nova.
   define: {
-    __BUILD_TIME__: JSON.stringify(
-      new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
-    ),
+    __BUILD_TIME__: JSON.stringify(new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })),
   },
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'pwa/*.test.ts'],
   },
 })

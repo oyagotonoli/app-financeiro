@@ -4,3 +4,7 @@ dist
 .DS_Store
 # Configuração local do Claude Code (caminhos desta máquina)
 .claude/
+
+.env
+.env.*
+!.env.example

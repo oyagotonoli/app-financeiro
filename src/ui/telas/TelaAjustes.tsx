@@ -1,3 +1,4 @@
+import {ContaNuvem} from '../sincronizacao'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { diasDesdeBackup, ErroBackup, type Backup } from '../../domain/backup'
 import { formatarDataCurta, hojeLocal, type DataISO } from '../../domain/datas'
@@ -30,6 +31,7 @@ export function TelaAjustes({ dados, hoje, onFechar }: Props) {
         </button>
         <h1>Ajustes</h1>
       </header>
+      <ContaNuvem/>
       <SecaoSaldo dados={dados} />
       <SecaoDias dados={dados} />
       <SecaoCategorias categorias={dados.categorias} />
@@ -447,7 +449,7 @@ function SecaoBackup({ dados, hoje, onRestaurado }: { dados: Dados; hoje: DataIS
     <Quadro titulo="Backup">
       <p className={dados.config.ultimoBackupEm ? '' : 'conferencia-diferenca'}>{ultimo}</p>
       <p className="suave pequeno">
-        Os dados ficam só neste aparelho. Faça o backup toda semana e guarde no app Arquivos (iCloud Drive). O JSON
+        A sincronização também replica exclusões. Faça o backup toda semana e guarde no app Arquivos (iCloud Drive). O JSON
         restaura tudo; a planilha é para consultar no Numbers.
       </p>
       <button className="botao-principal" disabled={acao.ocupado} onClick={() => void acao.executar(exportarJson)}>
@@ -525,7 +527,7 @@ function SecaoSobre() {
       {!instalado && (
         <p className="conferencia-diferenca pequeno">
           Para instalar no iPhone: no Safari, toque em Compartilhar → “Adicionar à Tela de Início”. Atenção: o app
-          instalado e o Safari NÃO compartilham dados. Se já lançou algo aqui, faça um backup e restaure no app instalado.
+          instalado e o Safari têm bases locais distintas. Se já lançou algo aqui, faça um backup e restaure no app instalado.
         </p>
       )}
     </Quadro>

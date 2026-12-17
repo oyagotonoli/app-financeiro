@@ -1,3 +1,4 @@
+import { useSincronizacao, versaoLocal } from './sincronizacao'
 import { useState } from 'react'
 import type { UUID } from '../domain/tipos'
 import { useDados, useServicos } from './contexto'
@@ -14,9 +15,11 @@ type Tela = { nome: 'inicio' } | { nome: 'lancamento'; id: UUID | null } | { nom
 export function App() {
   const servicos = useServicos()
   const { dados, erro } = useDados()
+  const [aba, ir] = useState(0)
   const [tela, setTela] = useState<Tela>({ nome: 'inicio' })
   const hoje = servicos.ambiente.hoje()
 
+  useSincronizacao(tela.nome === 'inicio', !!dados)
   if (erro) return <main className="pagina erro-geral">Erro ao abrir os dados: {erro}</main>
   if (!dados) return <main className="pagina carregando">Carregando…</main>
 
@@ -33,11 +36,13 @@ export function App() {
   }
 
   if (tela.nome === 'ajustes') {
-    return <TelaAjustes dados={dados} hoje={hoje} onFechar={() => setTela({ nome: 'inicio' })} />
+    return <TelaAjustes key={versaoLocal()} dados={dados} hoje={hoje} onFechar={() => setTela({ nome: 'inicio' })} />
   }
 
   return (
     <TelaInicio
+      aba={aba}
+      ir={ir}
       dados={dados}
       hoje={hoje}
       onNovo={() => setTela({ nome: 'lancamento', id: null })}
