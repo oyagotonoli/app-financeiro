@@ -1,4 +1,6 @@
-import {ContaNuvem} from '../sincronizacao'
+import { Cloud, Wallet, CalendarDays, Tags, HardDriveDownload, Info } from 'lucide-react'
+import { BarraTopo } from '../componentes/BarraTopo'
+import { ContaNuvem } from '../sincronizacao'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { diasDesdeBackup, ErroBackup, type Backup } from '../../domain/backup'
 import { formatarDataCurta, hojeLocal, type DataISO } from '../../domain/datas'
@@ -21,23 +23,48 @@ interface Props {
   onFechar: () => void
 }
 
+const secoes = {
+  conta: [Cloud, 'Conta', 'Conta e sincronização'],
+  saldo: [Wallet, 'Saldo', 'Saldo da conta'],
+  datas: [CalendarDays, 'Datas', 'Salário e cartão'],
+  categorias: [Tags, 'Categorias', 'Categorias'],
+  backup: [HardDriveDownload, 'Backup', 'Backup'],
+  sobre: [Info, 'Sobre', 'Sobre o app'],
+} as const
+
 /** Ajustes (4.5): saldo, dias, categorias e backup. */
 export function TelaAjustes({ dados, hoje, onFechar }: Props) {
   return (
     <main className="pagina ajustes">
-      <header className="barra-topo">
-        <button type="button" className="botao-texto" onClick={onFechar}>
-          ‹ Voltar
-        </button>
-        <h1>Ajustes</h1>
-      </header>
-      <ContaNuvem/>
-      <SecaoSaldo dados={dados} />
-      <SecaoDias dados={dados} />
-      <SecaoCategorias categorias={dados.categorias} />
-      {/* Depois de restaurar, volta ao início: os campos desta tela mostravam os dados antigos. */}
-      <SecaoBackup dados={dados} hoje={hoje} onRestaurado={onFechar} />
-      <SecaoSobre />
+      <BarraTopo titulo="Ajustes" onFechar={onFechar} />
+      <div className="painel-ajustes">
+        <nav aria-label="Seções de ajustes">
+          {Object.entries(secoes).map(([id, [Icone, nome]]) => (
+            <button
+              key={id}
+              onClick={() => {
+                const alvo = document.getElementById(id)
+                alvo?.focus({ preventScroll: true })
+                alvo?.scrollIntoView({ block: 'start' })
+              }}
+            >
+              <Icone />
+              {nome}
+            </button>
+          ))}
+        </nav>
+        <div className="grupos-ajustes">
+          <div id="conta" tabIndex={-1}>
+            <ContaNuvem />
+          </div>
+          <SecaoSaldo dados={dados} />
+          <SecaoDias dados={dados} />
+          <SecaoCategorias categorias={dados.categorias} />
+          {/* Depois de restaurar, volta ao início: os campos desta tela mostravam os dados antigos. */}
+          <SecaoBackup dados={dados} hoje={hoje} onRestaurado={onFechar} />
+          <SecaoSobre />
+        </div>
+      </div>
     </main>
   )
 }
@@ -83,10 +110,14 @@ function useAcao() {
   return { executar, ocupado, avisos }
 }
 
-function Quadro({ titulo, children }: { titulo: string; children: ReactNode }) {
+function Quadro({ id, children }: { id: Exclude<keyof typeof secoes, 'conta'>; children: ReactNode }) {
+  const [Icone, , titulo] = secoes[id]
   return (
-    <section className="quadro secao-ajustes">
-      <h2>{titulo}</h2>
+    <section id={id} tabIndex={-1} className="quadro secao-ajustes">
+      <h2>
+        <Icone />
+        {titulo}
+      </h2>
       {children}
     </section>
   )
@@ -125,18 +156,25 @@ function SecaoSaldo({ dados }: { dados: Dados }) {
   const conferencia = useAcao()
   const saldoInicial = useAcao()
 
-  const resultado = config.saldoBancoInformado === null ? null : conferirSaldo(config.saldoBancoInformado, saldoApp)
+  const resultado =
+    config.saldoBancoInformado === null ? null : conferirSaldo(config.saldoBancoInformado, saldoApp)
 
   return (
-    <Quadro titulo="Saldo da conta">
+    <Quadro id="saldo">
       <div className="cartao-resumo sem-borda">
         <span className="suave">Saldo calculado pelo app</span>
-        <strong className={saldoApp < 0 ? 'valor-grande negativo' : 'valor-grande'}>{formatarReais(saldoApp)}</strong>
-        <span className="suave pequeno">Saldo inicial + tudo o que foi realizado na conta desde {formatarDataCurta(config.dataInicio)}.</span>
+        <strong className={saldoApp < 0 ? 'valor-grande negativo' : 'valor-grande'}>
+          {formatarReais(saldoApp)}
+        </strong>
+        <span className="suave pequeno">
+          Saldo inicial + tudo o que foi realizado na conta desde {formatarDataCurta(config.dataInicio)}.
+        </span>
       </div>
 
       <h3>Conferir com o banco</h3>
-      <p className="suave pequeno">Digite o saldo que aparece no app do banco. O app só mostra a diferença; nada é ajustado sozinho.</p>
+      <p className="suave pequeno">
+        Digite o saldo que aparece no app do banco. O app só mostra a diferença; nada é ajustado sozinho.
+      </p>
       <CampoSaldo valor={banco} onChange={setBanco} />
       <button
         className="botao-secundario"
@@ -157,7 +195,10 @@ function SecaoSaldo({ dados }: { dados: Dados }) {
       {conferencia.avisos}
 
       <h3>Saldo inicial</h3>
-      <p className="suave pequeno">O saldo da conta no início do dia em que você começou a usar o app. Lançamentos anteriores a essa data não mexem no saldo.</p>
+      <p className="suave pequeno">
+        O saldo da conta no início do dia em que você começou a usar o app. Lançamentos anteriores a essa data
+        não mexem no saldo.
+      </p>
       <CampoSaldo valor={inicial} onChange={setInicial} />
       <label className="campo">
         Data de início
@@ -166,7 +207,12 @@ function SecaoSaldo({ dados }: { dados: Dados }) {
       <button
         className="botao-secundario"
         disabled={saldoInicial.ocupado || (inicial === config.saldoInicial && inicio === config.dataInicio)}
-        onClick={() => void saldoInicial.executar(() => ajustes.definirSaldoInicial(inicial, inicio), 'Saldo inicial salvo.')}
+        onClick={() =>
+          void saldoInicial.executar(
+            () => ajustes.definirSaldoInicial(inicial, inicio),
+            'Saldo inicial salvo.',
+          )
+        }
       >
         Salvar saldo inicial
       </button>
@@ -179,11 +225,25 @@ function SecaoSaldo({ dados }: { dados: Dados }) {
 // Dias do salário e do cartão
 // ---------------------------------------------------------------------------
 
-function CampoDia({ rotulo, valor, onChange }: { rotulo: string; valor: string; onChange: (v: string) => void }) {
+function CampoDia({
+  rotulo,
+  valor,
+  onChange,
+}: {
+  rotulo: string
+  valor: string
+  onChange: (v: string) => void
+}) {
   return (
     <label className="campo">
       {rotulo}
-      <input type="text" inputMode="numeric" maxLength={2} value={valor} onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))} />
+      <input
+        type="text"
+        inputMode="numeric"
+        maxLength={2}
+        value={valor}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))}
+      />
     </label>
   )
 }
@@ -198,10 +258,11 @@ function SecaoDias({ dados }: { dados: Dados }) {
 
   const mudou =
     Number(salario) !== dados.config.diaSalario ||
-    (cartao !== undefined && (Number(fechamento) !== cartao.diaFechamento || Number(vencimento) !== cartao.diaVencimento))
+    (cartao !== undefined &&
+      (Number(fechamento) !== cartao.diaFechamento || Number(vencimento) !== cartao.diaVencimento))
 
   return (
-    <Quadro titulo="Salário e cartão">
+    <Quadro id="datas">
       <CampoDia rotulo="Dia do salário (início do ciclo)" valor={salario} onChange={setSalario} />
       {cartao && (
         <div className="campos-lado-a-lado">
@@ -210,8 +271,8 @@ function SecaoDias({ dados }: { dados: Dados }) {
         </div>
       )}
       <p className="suave pequeno">
-        Dia 31 em mês mais curto vira o último dia do mês. As faturas são recalculadas com os dias novos, inclusive as
-        antigas.
+        Dia 31 em mês mais curto vira o último dia do mês. As faturas são recalculadas com os dias novos,
+        inclusive as antigas.
       </p>
       <button
         className="botao-secundario"
@@ -234,7 +295,17 @@ function SecaoDias({ dados }: { dados: Dados }) {
 // Categorias
 // ---------------------------------------------------------------------------
 
-const CORES_SUGERIDAS = ['#3b82f6', '#f97316', '#14b8a6', '#eab308', '#8b5cf6', '#22c55e', '#ef4444', '#ec4899', '#64748b']
+const CORES_SUGERIDAS = [
+  '#3b82f6',
+  '#f97316',
+  '#14b8a6',
+  '#eab308',
+  '#8b5cf6',
+  '#22c55e',
+  '#ef4444',
+  '#ec4899',
+  '#64748b',
+]
 
 function SecaoCategorias({ categorias }: { categorias: Categoria[] }) {
   const [aberta, setAberta] = useState<UUID | null>(null)
@@ -244,8 +315,10 @@ function SecaoCategorias({ categorias }: { categorias: Categoria[] }) {
   const visiveis = principais.filter((c) => mostrarArquivadas || !c.arquivada)
 
   return (
-    <Quadro titulo="Categorias">
-      <p className="suave pequeno">Toque numa categoria para renomear, mudar a cor, arquivar ou criar subcategorias.</p>
+    <Quadro id="categorias">
+      <p className="suave pequeno">
+        Toque numa categoria para renomear, mudar a cor, arquivar ou criar subcategorias.
+      </p>
       <ul className="lista-categorias">
         {visiveis.map((p) => (
           <ItemCategoria
@@ -268,7 +341,13 @@ function SecaoCategorias({ categorias }: { categorias: Categoria[] }) {
   )
 }
 
-function ItemCategoria(props: { categoria: Categoria; subs: Categoria[]; todas: Categoria[]; aberta: boolean; onAlternar: () => void }) {
+function ItemCategoria(props: {
+  categoria: Categoria
+  subs: Categoria[]
+  todas: Categoria[]
+  aberta: boolean
+  onAlternar: () => void
+}) {
   const { ajustes } = useServicos()
   const { categoria: p } = props
   const acao = useAcao()
@@ -305,7 +384,11 @@ function ItemCategoria(props: { categoria: Categoria; subs: Categoria[]; todas: 
               />
             ))}
             <label className="cor cor-livre" aria-label="Outra cor">
-              <input type="color" value={p.cor ?? '#000000'} onChange={(e) => void acao.executar(() => ajustes.mudarCorCategoria(p.id, e.target.value))} />
+              <input
+                type="color"
+                value={p.cor ?? '#000000'}
+                onChange={(e) => void acao.executar(() => ajustes.mudarCorCategoria(p.id, e.target.value))}
+              />
             </label>
           </div>
 
@@ -314,7 +397,10 @@ function ItemCategoria(props: { categoria: Categoria; subs: Categoria[]; todas: 
               {props.subs.map((s) => (
                 <li key={s.id} className={s.arquivada ? 'arquivada' : ''}>
                   <EditorNome categoria={s} executar={acao.executar} />
-                  <button className="botao-texto" onClick={() => void acao.executar(() => ajustes.arquivarCategoria(s.id, !s.arquivada))}>
+                  <button
+                    className="botao-texto"
+                    onClick={() => void acao.executar(() => ajustes.arquivarCategoria(s.id, !s.arquivada))}
+                  >
                     {s.arquivada ? 'Desarquivar' : 'Arquivar'}
                   </button>
                 </li>
@@ -332,14 +418,23 @@ function ItemCategoria(props: { categoria: Categoria; subs: Categoria[]; todas: 
               })
             }}
           >
-            <input placeholder="Nova subcategoria" value={novaSub} onChange={(e) => setNovaSub(e.target.value)} />
+            <input
+              placeholder="Nova subcategoria"
+              value={novaSub}
+              onChange={(e) => setNovaSub(e.target.value)}
+            />
             <button className="botao-pequeno" disabled={!novaSub.trim()}>
               Criar
             </button>
           </form>
 
-          <button className="botao-texto" onClick={() => void acao.executar(() => ajustes.arquivarCategoria(p.id, !p.arquivada))}>
-            {p.arquivada ? 'Desarquivar categoria' : 'Arquivar categoria (some da hora de lançar; o histórico fica)'}
+          <button
+            className="botao-texto"
+            onClick={() => void acao.executar(() => ajustes.arquivarCategoria(p.id, !p.arquivada))}
+          >
+            {p.arquivada
+              ? 'Desarquivar categoria'
+              : 'Arquivar categoria (some da hora de lançar; o histórico fica)'}
           </button>
           {acao.avisos}
         </div>
@@ -349,7 +444,13 @@ function ItemCategoria(props: { categoria: Categoria; subs: Categoria[]; todas: 
 }
 
 /** Campo de nome que só salva quando o texto mudou (ao tocar "Salvar"). */
-function EditorNome({ categoria, executar }: { categoria: Categoria; executar: (a: () => Promise<unknown>) => Promise<void> }) {
+function EditorNome({
+  categoria,
+  executar,
+}: {
+  categoria: Categoria
+  executar: (a: () => Promise<unknown>) => Promise<void>
+}) {
   const { ajustes } = useServicos()
   const [nome, setNome] = useState(categoria.nome)
   return (
@@ -422,12 +523,23 @@ function descreverUltimoBackup(ultimo: MomentoISO | null, hoje: DataISO): string
   return `Último backup: ${formatarDataCurta(data)} (${quando}).`
 }
 
-function SecaoBackup({ dados, hoje, onRestaurado }: { dados: Dados; hoje: DataISO; onRestaurado: () => void }) {
+function SecaoBackup({
+  dados,
+  hoje,
+  onRestaurado,
+}: {
+  dados: Dados
+  hoje: DataISO
+  onRestaurado: () => void
+}) {
   const { backup } = useServicos()
   const acao = useAcao()
   const entrada = useRef<HTMLInputElement>(null)
   const [restaurando, setRestaurando] = useState<{ backup: Backup; resumo: ResumoBackup } | null>(null)
-  const ultimo = useMemo(() => descreverUltimoBackup(dados.config.ultimoBackupEm, hoje), [dados.config.ultimoBackupEm, hoje])
+  const ultimo = useMemo(
+    () => descreverUltimoBackup(dados.config.ultimoBackupEm, hoje),
+    [dados.config.ultimoBackupEm, hoje],
+  )
 
   async function exportarJson() {
     const arquivo = await backup.gerarJson()
@@ -446,16 +558,24 @@ function SecaoBackup({ dados, hoje, onRestaurado }: { dados: Dados; hoje: DataIS
   }
 
   return (
-    <Quadro titulo="Backup">
+    <Quadro id="backup">
       <p className={dados.config.ultimoBackupEm ? '' : 'conferencia-diferenca'}>{ultimo}</p>
       <p className="suave pequeno">
-        A sincronização também replica exclusões. Faça o backup toda semana e guarde no app Arquivos (iCloud Drive). O JSON
-        restaura tudo; a planilha é para consultar no Numbers.
+        A sincronização também replica exclusões. Faça o backup toda semana e guarde no app Arquivos (iCloud
+        Drive). O JSON restaura tudo; a planilha é para consultar no Numbers.
       </p>
-      <button className="botao-principal" disabled={acao.ocupado} onClick={() => void acao.executar(exportarJson)}>
+      <button
+        className="botao-principal"
+        disabled={acao.ocupado}
+        onClick={() => void acao.executar(exportarJson)}
+      >
         Fazer backup (JSON)
       </button>
-      <button className="botao-secundario" disabled={acao.ocupado} onClick={() => void acao.executar(exportarPlanilha)}>
+      <button
+        className="botao-secundario"
+        disabled={acao.ocupado}
+        onClick={() => void acao.executar(exportarPlanilha)}
+      >
         Exportar planilha (Excel)
       </button>
       <button className="botao-secundario" disabled={acao.ocupado} onClick={() => entrada.current?.click()}>
@@ -507,7 +627,7 @@ function SecaoSobre() {
   const persistente = useArmazenamentoPersistente()
   const instalado = estaInstalado()
   return (
-    <Quadro titulo="Sobre o app">
+    <Quadro id="sobre">
       <dl className="sobre">
         <dt>Modo</dt>
         <dd>{instalado ? 'App instalado na tela de início ✓' : 'Aberto no navegador'}</dd>
@@ -526,8 +646,9 @@ function SecaoSobre() {
       </dl>
       {!instalado && (
         <p className="conferencia-diferenca pequeno">
-          Para instalar no iPhone: no Safari, toque em Compartilhar → “Adicionar à Tela de Início”. Atenção: o app
-          instalado e o Safari têm bases locais distintas. Se já lançou algo aqui, faça um backup e restaure no app instalado.
+          Para instalar no iPhone: no Safari, toque em Compartilhar → “Adicionar à Tela de Início”. Atenção: o
+          app instalado e o Safari têm bases locais distintas. Se já lançou algo aqui, faça um backup e
+          restaure no app instalado.
         </p>
       )}
     </Quadro>

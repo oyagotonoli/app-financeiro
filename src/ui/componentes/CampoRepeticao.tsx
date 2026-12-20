@@ -1,3 +1,4 @@
+import { Repeat } from 'lucide-react'
 import { dataNoMes, partes } from '../../domain/datas'
 import { formatarReais } from '../../domain/dinheiro'
 import { dividirEmParcelas, type Repeticao } from '../../domain/recorrencia'
@@ -55,7 +56,9 @@ export function CampoRepeticao({ estado: e, onChange, valor, data }: Props) {
 
   return (
     <fieldset className="repeticao">
-      <legend>Repetir</legend>
+      <legend>
+        <Repeat size={18} /> Repetir
+      </legend>
       <Segmentado
         rotulo="Repetir"
         valor={e.tipo}
@@ -70,7 +73,11 @@ export function CampoRepeticao({ estado: e, onChange, valor, data }: Props) {
       {e.tipo === 'recorrente' && (
         <>
           <label className="campo-check">
-            <input type="checkbox" checked={e.valorVaria} onChange={(ev) => mudar({ valorVaria: ev.target.checked })} />
+            <input
+              type="checkbox"
+              checked={e.valorVaria}
+              onChange={(ev) => mudar({ valorVaria: ev.target.checked })}
+            />
             <span>O valor muda de um mês para o outro</span>
           </label>
           <label className="campo">
@@ -82,7 +89,8 @@ export function CampoRepeticao({ estado: e, onChange, valor, data }: Props) {
             {e.ate
               ? 'Gera os previstos até o mês escolhido.'
               : 'Sem data final: gera 12 meses à frente e renova sozinho.'}
-            {e.valorVaria && ' O valor é uma estimativa: ao confirmar um mês, os próximos passam a usar o valor confirmado.'}
+            {e.valorVaria &&
+              ' O valor é uma estimativa: ao confirmar um mês, os próximos passam a usar o valor confirmado.'}
           </p>
         </>
       )}

@@ -1,5 +1,7 @@
 /* Cores e medidas em variáveis: mudar o tema é trocar estes valores. */
 :root {
+  --gradiente:
+    radial-gradient(ellipse at 100% 120%, #138d95, transparent 68%), linear-gradient(110deg, #0c3145, #09647a);
   --fundo: #f3f6f8;
   --superficie: #ffffff;
   --texto: #142f3d;
@@ -245,10 +247,299 @@ button:disabled {
 /* ---------- Formulário ---------- */
 
 .barra-topo {
+  display: grid;
+  grid-template-columns: 44px 1fr 36px;
+  align-items: center;
+  gap: 12px;
+}
+.ajustes .barra-topo {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  background: var(--fundo);
+  margin-top: calc(-12px - env(safe-area-inset-top, 0px));
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 0;
+}
+.marca-app {
+  border-radius: 12px;
+  flex: none;
+}
+.barra-topo h1 {
+  letter-spacing: -0.7px;
+  font-size: clamp(19px, 5vw, 23px);
+}
+.barra-topo button {
+  border: none;
+  border-radius: 15px;
+  background: var(--superficie);
+  display: grid;
+  place-items: center;
+  height: 44px;
+  cursor: pointer;
+}
+.pagina:is(.formulario, .ajustes) {
+  --link: light-dark(#09647a, #78e3e4);
+  --tinta: #08675f;
+  --pastel: #def4f2;
+  max-width: 610px;
+  line-height: 1.4;
+}
+:is(.formulario, .ajustes) :is(.quadro, .repeticao),
+.painel-ajustes nav {
+  border: none;
+  background: var(--superficie);
+  border-radius: var(--raio);
+  box-shadow: 0 2px 8px #17365108;
+  padding: 18px;
+  min-width: 0;
+}
+.bloco-form,
+.grupos-ajustes,
+.painel-ajustes {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  gap: 15px;
+  min-width: 0;
+}
+.bloco-form h2,
+.secao-ajustes h2,
+.rotulo-data,
+.formulario button[type='submit'],
+.repeticao legend {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+}
+.bloco-form h2,
+.secao-ajustes h2 {
+  font-size: 17px;
+  letter-spacing: -0.35px;
+}
+.bloco-form h2 svg,
+.secao-ajustes h2 svg,
+.painel-ajustes nav svg,
+.formulario .repeticao legend svg {
+  width: 35px;
+  height: 35px;
+  padding: 8px;
+  border-radius: 12px;
+  color: var(--tinta);
+  background: var(--pastel);
+  flex: none;
+}
+.bloco-form:nth-of-type(2),
+.ajustes #conta,
+.painel-ajustes nav button:first-child {
+  --tinta: #285fa7;
+  --pastel: #e2eeff;
+}
+.ajustes #datas,
+.painel-ajustes nav button:nth-child(3),
+.formulario .repeticao {
+  --tinta: #684bb4;
+  --pastel: #efeafe;
+}
+.ajustes #categorias,
+.painel-ajustes nav button:nth-child(4) {
+  --tinta: #a14b15;
+  --pastel: #ffefde;
+}
+.ajustes #sobre,
+.painel-ajustes nav button:last-child {
+  --tinta: #475872;
+  --pastel: #e9eef4;
+}
+.formulario .valor-destaque,
+.ajustes .cartao-resumo.sem-borda {
+  background: var(--gradiente);
+  border-radius: 22px;
+  color: white;
+  padding: 18px 20px;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.valor-destaque {
+  text-align: center;
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.valor-destaque > span,
+.ajustes .cartao-resumo .suave {
+  color: #d2edf1;
+  font-size: 14px;
+}
+.valor-destaque .campo-valor {
+  background: transparent;
+  color: white;
+  letter-spacing: -1px;
+  border: none;
+  padding: 3px;
+  font-size: clamp(27px, 8vw, 38px);
+  caret-color: #71ebd2;
+  min-width: 0;
+}
+.valor-destaque .campo-valor:focus {
+  outline: 2px solid #71ebd2;
+  outline-offset: 1px;
+  border-radius: 12px;
+}
+.valor-destaque .segmentado {
+  background: #ffffff20;
+  margin-bottom: 6px;
+}
+.valor-destaque .segmentado button.ativo {
+  color: #0c3747;
+  background: white;
+}
+.ajustes .cartao-resumo strong {
+  font-size: 28px;
+  letter-spacing: -0.7px;
+  overflow-wrap: anywhere;
+}
+.ajustes .cartao-resumo strong.negativo {
+  color: #ffaaaa;
+}
+.ajustes .campo-valor {
+  font-size: 24px;
+  min-width: 0;
+}
+.ajustes .secao-ajustes {
+  gap: 13px;
+  overflow-wrap: anywhere;
+}
+.ajustes .secao-ajustes h3 {
+  border-top: 1px solid var(--borda);
+  padding-top: 18px;
+  margin-top: 4px;
+}
+.ajustes .pequeno {
+  font-size: 14px;
+}
+.ajustes .grupos-ajustes > * {
+  scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 80px);
+}
+.painel-ajustes nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 12px;
+}
+.painel-ajustes nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 0;
+}
+.painel-ajustes nav button:hover,
+.barra-topo button:hover {
+  background: var(--borda);
+}
+:is(.ajustes, .formulario)
+  :is(
+    .campo input,
+    .campo textarea,
+    .campo select,
+    .linha-form input:not([type='color']),
+    .campo-saldo .campo-valor
+  ) {
+  background: var(--fundo);
+  border-radius: 13px;
+  min-width: 0;
+  max-width: 100%;
+}
+:is(.ajustes, .formulario) .campos-lado-a-lado {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+}
+:is(.ajustes, .formulario) :is(.botao-texto, .serie-info) {
+  color: var(--link);
+}
+:is(.ajustes, .formulario) :is(.botao-principal, .botao-secundario) {
+  border-radius: 14px;
+  font-size: 16px;
+  justify-content: center;
+}
+:is(.ajustes, .formulario) .botao-secundario {
+  background: color-mix(in srgb, var(--link) 9%, var(--superficie));
+  color: var(--link);
+  border: none;
+}
+:is(.bloco-form, .ajustes, .repeticao) .segmentado {
+  background: var(--fundo);
+}
+:is(.bloco-form, .ajustes, .repeticao) .segmentado button.ativo {
+  background: var(--primaria);
+  color: white;
+}
+:is(.ajustes, .formulario) .segmentado button {
+  font-size: 14px;
+  min-height: 44px;
+}
+.formulario .campo-check input {
+  accent-color: var(--primaria);
+}
+.formulario .repeticao legend {
+  float: left;
+  color: var(--texto);
+  font-size: 17px;
+  font-weight: 700;
+  padding: 0;
+}
+@media (min-width: 940px) {
+  .pagina.ajustes {
+    max-width: 940px;
+  }
+  .painel-ajustes {
+    display: grid;
+    grid-template-columns: 210px minmax(0, 1fr);
+    align-items: start;
+    gap: 22px;
+  }
+  .painel-ajustes nav {
+    position: sticky;
+    top: 84px;
+    grid-template-columns: 1fr;
+  }
+  .painel-ajustes nav button {
+    flex-direction: row;
+    gap: 12px;
+    padding: 9px;
+    font-size: 15px;
+  }
+  .pagina.formulario {
+    max-width: 700px;
+  }
+  .bloco-form,
+  .ajustes .secao-ajustes {
+    padding: 22px;
+  }
+}
+@media (max-width: 375px) {
+  :is(.formulario, .ajustes) :is(.quadro, .repeticao) {
+    padding: 12px;
+  }
+  .ajustes .campos-lado-a-lado {
+    grid-template-columns: 1fr;
+  }
+  .ajustes .lista-subcategorias li {
+    flex-wrap: wrap;
+  }
+  .ajustes .lista-subcategorias .linha-form {
+    flex-basis: 100%;
+  }
+  .formulario .segmentado button {
+    padding-inline: 3px;
+    font-size: 13px;
+  }
 }
 
 form {

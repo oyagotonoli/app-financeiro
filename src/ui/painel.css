@@ -24,7 +24,6 @@
   letter-spacing: -0.7px;
   margin: 0 8px 25px;
 }
-.logo-web,
 .indicador i,
 .evento i {
   display: inline-grid;
@@ -36,10 +35,7 @@
   background: #def4f2;
   color: #08675f;
 }
-.logo-web {
-  background: #09647a;
-  color: white;
-}
+
 .web aside button {
   background: none;
   color: inherit;
@@ -240,8 +236,7 @@
   color: white;
   padding: 24px 28px;
   border-radius: 24px;
-  background:
-    radial-gradient(ellipse at 100% 120%, #138d95, transparent 68%), linear-gradient(110deg, #0c3145, #09647a);
+  background: var(--gradiente);
 }
 .disponivel strong {
   display: block;

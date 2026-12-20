@@ -1,3 +1,5 @@
+import { CalendarDays, Check, NotebookPen, Wallet } from 'lucide-react'
+import { BarraTopo } from '../componentes/BarraTopo'
 import { useMemo, useState, type FormEvent } from 'react'
 import { categoriaPrincipal, mapaDeCategorias } from '../../domain/categorias'
 import { statusPadrao, type DadosLancamento } from '../../domain/lancamento'
@@ -6,7 +8,12 @@ import type { Categoria, Lancamento, Recorrencia, UUID } from '../../domain/tipo
 import type { Dados } from '../../services'
 import { ErroValidacao } from '../../services/lancamentos'
 import { nomeDoMes } from '../apresentacao'
-import { CampoRepeticao, paraRepeticao, REPETICAO_INICIAL, type EstadoRepeticao } from '../componentes/CampoRepeticao'
+import {
+  CampoRepeticao,
+  paraRepeticao,
+  REPETICAO_INICIAL,
+  type EstadoRepeticao,
+} from '../componentes/CampoRepeticao'
 import { CampoValor } from '../componentes/CampoValor'
 import { Escolha, type OpcaoEscolha } from '../componentes/Escolha'
 import { Segmentado } from '../componentes/Segmentado'
@@ -37,7 +44,11 @@ export function TelaLancamento({ dados, hoje, id, onFechar }: Props) {
   const [previsto, setPrevisto] = useState(existente ? existente.status === 'previsto' : false)
   const [observacao, setObservacao] = useState(existente?.observacao ?? '')
   const [repeticao, setRepeticao] = useState<EstadoRepeticao>(REPETICAO_INICIAL)
-  const [escolha, setEscolha] = useState<{ titulo: string; mensagem?: string; opcoes: OpcaoEscolha[] } | null>(null)
+  const [escolha, setEscolha] = useState<{
+    titulo: string
+    mensagem?: string
+    opcoes: OpcaoEscolha[]
+  } | null>(null)
   const [erros, setErros] = useState<string[]>([])
   const [salvando, setSalvando] = useState(false)
   const recorrencia = existente?.recorrenciaId
@@ -62,8 +73,14 @@ export function TelaLancamento({ dados, hoje, id, onFechar }: Props) {
     // L9: a interface do MVP assume uma conta e um cartão.
     const meioCompleto =
       meio === 'conta'
-        ? { meio: 'conta' as const, contaId: existente?.meio === 'conta' ? existente.contaId : dados.contas[0]!.id }
-        : { meio: 'cartao' as const, cartaoId: existente?.meio === 'cartao' ? existente.cartaoId : dados.cartoes[0]!.id }
+        ? {
+            meio: 'conta' as const,
+            contaId: existente?.meio === 'conta' ? existente.contaId : dados.contas[0]!.id,
+          }
+        : {
+            meio: 'cartao' as const,
+            cartaoId: existente?.meio === 'cartao' ? existente.cartaoId : dados.cartoes[0]!.id,
+          }
     return {
       ...meioCompleto,
       tipo,
@@ -99,10 +116,14 @@ export function TelaLancamento({ dados, hoje, id, onFechar }: Props) {
         titulo: 'Aplicar a alteração a…',
         mensagem: 'Lançamentos já realizados não mudam.',
         opcoes: [
-          { rotulo: 'Só esta', onEscolher: () => void executar(() => servicos.lancamentos.editar(existente.id, montarDados())) },
+          {
+            rotulo: 'Só esta',
+            onEscolher: () => void executar(() => servicos.lancamentos.editar(existente.id, montarDados())),
+          },
           {
             rotulo: 'Esta e as próximas',
-            onEscolher: () => void executar(() => servicos.recorrencias.editarEstaEProximas(existente.id, montarDados())),
+            onEscolher: () =>
+              void executar(() => servicos.recorrencias.editarEstaEProximas(existente.id, montarDados())),
           },
         ],
       })
@@ -117,7 +138,11 @@ export function TelaLancamento({ dados, hoje, id, onFechar }: Props) {
       setEscolha({
         titulo: `Excluir "${existente.descricao}"`,
         opcoes: [
-          { rotulo: 'Excluir só esta', perigo: true, onEscolher: () => void executar(() => servicos.lancamentos.excluir(existente.id)) },
+          {
+            rotulo: 'Excluir só esta',
+            perigo: true,
+            onEscolher: () => void executar(() => servicos.lancamentos.excluir(existente.id)),
+          },
           {
             rotulo: 'Excluir esta e as próximas previstas',
             perigo: true,
@@ -145,81 +170,95 @@ export function TelaLancamento({ dados, hoje, id, onFechar }: Props) {
 
   return (
     <main className="pagina formulario">
-      <header className="barra-topo">
-        <button type="button" className="botao-texto" onClick={onFechar}>
-          ‹ Voltar
-        </button>
-        <h1>{existente ? 'Editar lançamento' : 'Novo lançamento'}</h1>
-        {existente && recorrencia && <p className="serie-info">{descreverSerie(existente, recorrencia)}</p>}
-      </header>
+      <BarraTopo titulo={existente ? 'Editar lançamento' : 'Novo lançamento'} onFechar={onFechar} />
+      {existente && recorrencia && <p className="serie-info">{descreverSerie(existente, recorrencia)}</p>}
 
       <form onSubmit={salvar}>
-        <Segmentado
-          rotulo="Tipo"
-          valor={tipo}
-          onChange={trocarTipo}
-          opcoes={[
-            { valor: 'debito', rotulo: 'Débito' },
-            { valor: 'credito', rotulo: 'Crédito' },
-          ]}
-        />
-
-        <CampoValor valor={valor} onChange={setValor} autoFocus={!existente} />
-
-        <label className="campo">
-          <span>Descrição</span>
-          <input
-            value={descricao}
-            onChange={(e) => setDescricao(e.target.value)}
-            placeholder="Ex.: Refeição"
-            autoCapitalize="sentences"
-          />
-        </label>
-
-        {ehPagamentoDeFatura ? (
-          <p className="aviso-fatura">
-            Pagamento da fatura de {nomeDoMes(existente!.pagamentoDeFatura!.competencia)} — não tem categoria (3.2).
-          </p>
-        ) : (
-          <label className="campo">
-            <span>Categoria</span>
-            <SeletorCategoria
-              categorias={dados.categorias}
-              tipo={tipo === 'debito' ? 'despesa' : 'receita'}
-              valor={categoriaId}
-              onChange={setCategoriaId}
-            />
-          </label>
-        )}
-
-        {!ehPagamentoDeFatura && (
+        <section className="valor-destaque">
           <Segmentado
-            rotulo="Meio"
-            valor={meio}
-            onChange={setMeio}
+            rotulo="Tipo"
+            valor={tipo}
+            onChange={trocarTipo}
             opcoes={[
-              { valor: 'conta', rotulo: 'Conta corrente' },
-              { valor: 'cartao', rotulo: 'Cartão' },
+              { valor: 'debito', rotulo: 'Débito' },
+              { valor: 'credito', rotulo: 'Crédito' },
             ]}
           />
+
+          <span>Valor do {tipo === 'debito' ? 'débito' : 'crédito'}</span>
+          <CampoValor valor={valor} onChange={setValor} autoFocus={!existente} />
+        </section>
+        <section className="quadro bloco-form">
+          <h2>
+            <NotebookPen />
+            Detalhes
+          </h2>
+
+          <label className="campo">
+            <span>Descrição</span>
+            <input
+              value={descricao}
+              onChange={(e) => setDescricao(e.target.value)}
+              placeholder="Ex.: Refeição"
+              autoCapitalize="sentences"
+            />
+          </label>
+
+          {ehPagamentoDeFatura ? (
+            <p className="aviso-fatura">
+              Pagamento da fatura de {nomeDoMes(existente!.pagamentoDeFatura!.competencia)} — não tem
+              categoria (3.2).
+            </p>
+          ) : (
+            <label className="campo">
+              <span>Categoria</span>
+              <SeletorCategoria
+                categorias={dados.categorias}
+                tipo={tipo === 'debito' ? 'despesa' : 'receita'}
+                valor={categoriaId}
+                onChange={setCategoriaId}
+              />
+            </label>
+          )}
+        </section>
+        <section className="quadro bloco-form">
+          <h2>
+            <Wallet />
+            Movimentação
+          </h2>
+          {!ehPagamentoDeFatura && (
+            <Segmentado
+              rotulo="Meio"
+              valor={meio}
+              onChange={setMeio}
+              opcoes={[
+                { valor: 'conta', rotulo: 'Conta corrente' },
+                { valor: 'cartao', rotulo: 'Cartão' },
+              ]}
+            />
+          )}
+
+          <label className="campo">
+            <span className="rotulo-data">
+              <CalendarDays size={16} />
+              Data
+            </span>
+            <input type="date" value={data} onChange={(e) => trocarData(e.target.value)} required />
+          </label>
+
+          <label className="campo-check">
+            <input type="checkbox" checked={previsto} onChange={(e) => setPrevisto(e.target.checked)} />
+            <span>Previsto (ainda não {tipo === 'debito' ? 'pago' : 'recebido'})</span>
+          </label>
+
+          <label className="campo">
+            <span>Observação (opcional)</span>
+            <textarea value={observacao} onChange={(e) => setObservacao(e.target.value)} rows={2} />
+          </label>
+        </section>
+        {!existente && (
+          <CampoRepeticao estado={repeticao} onChange={setRepeticao} valor={valor} data={data} />
         )}
-
-        <label className="campo">
-          <span>Data</span>
-          <input type="date" value={data} onChange={(e) => trocarData(e.target.value)} required />
-        </label>
-
-        <label className="campo-check">
-          <input type="checkbox" checked={previsto} onChange={(e) => setPrevisto(e.target.checked)} />
-          <span>Previsto (ainda não {tipo === 'debito' ? 'pago' : 'recebido'})</span>
-        </label>
-
-        <label className="campo">
-          <span>Observação (opcional)</span>
-          <textarea value={observacao} onChange={(e) => setObservacao(e.target.value)} rows={2} />
-        </label>
-
-        {!existente && <CampoRepeticao estado={repeticao} onChange={setRepeticao} valor={valor} data={data} />}
 
         {erros.length > 0 && (
           <ul className="erros" role="alert">
@@ -230,7 +269,7 @@ export function TelaLancamento({ dados, hoje, id, onFechar }: Props) {
         )}
 
         <button type="submit" className="botao-principal" disabled={salvando}>
-          Salvar
+          <Check size={19} /> Salvar
         </button>
 
         {existente && (
@@ -254,7 +293,9 @@ function descreverSerie(l: Lancamento, r: Recorrencia): string {
   const parcela = rotuloParcela(l, r)
   if (parcela) return `Parcela ${parcela.replace('/', ' de ')} · compra parcelada`
   const valor = r.tipoRecorrencia === 'variavel' ? 'valor variável' : 'valor fixo'
-  const fim = r.dataFim ? `até ${nomeDoMes(r.dataFim.slice(0, 7))}/${r.dataFim.slice(0, 4)}` : 'sem data final'
+  const fim = r.dataFim
+    ? `até ${nomeDoMes(r.dataFim.slice(0, 7))}/${r.dataFim.slice(0, 4)}`
+    : 'sem data final'
   return `Repete todo mês · ${valor} · ${fim}`
 }
 
@@ -289,12 +330,7 @@ function AcoesDoExistente(props: {
       >
         Repetir lançamento (hoje)
       </button>
-      <button
-        type="button"
-        className="botao-perigo"
-        disabled={salvando}
-        onClick={props.onExcluir}
-      >
+      <button type="button" className="botao-perigo" disabled={salvando} onClick={props.onExcluir}>
         Excluir
       </button>
     </div>
@@ -318,7 +354,8 @@ function SeletorCategoria(props: {
     const principais = props.categorias.filter(
       (c) =>
         c.categoriaPaiId === null &&
-        (visiveis.includes(c) || visiveis.some((s) => s.categoriaPaiId !== null && categoriaPrincipal(s.id, mapa) === c.id)),
+        (visiveis.includes(c) ||
+          visiveis.some((s) => s.categoriaPaiId !== null && categoriaPrincipal(s.id, mapa) === c.id)),
     )
     return principais.map((p) => ({
       principal: p,

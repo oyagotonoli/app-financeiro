@@ -1,6 +1,6 @@
 /**
  * Gera os ícones PNG do app (public/icones/) sem nenhuma biblioteca de imagem:
- * desenha pixel a pixel uma rosquinha (o símbolo do app) e grava em PNG com o
+ * desenha pixel a pixel o gráfico ascendente e grava em PNG com o
  * zlib que já vem no Node.
  *
  * Rodar só quando o desenho mudar:  node scripts/gerar-icones.mjs
@@ -9,36 +9,30 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { deflateSync } from 'node:zlib'
 
-const FUNDO_TOPO = [37, 99, 235] // azul (cor primária do app)
-const FUNDO_BASE = [29, 78, 216]
-// Fatias: [cor, fração do círculo]. As cores são as das categorias padrão.
-const FATIAS = [
-  [[255, 255, 255], 0.46], // "disponível" em branco
-  [[249, 115, 22], 0.2], // laranja
-  [[20, 184, 166], 0.18], // verde-água
-  [[234, 179, 8], 0.16], // amarelo
+// Traços arredondados, dentro da área segura para recorte circular.
+const MENTA = [112, 243, 208]
+const BRANCO = [250, 255, 255]
+const linha = [
+  [0.222, 0.478],
+  [0.399, 0.317],
+  [0.514, 0.384],
+  [0.731, 0.226],
 ]
-const VAO = 0.012 // espaço entre as fatias (fração do círculo)
-
-/**
- * Cor do pixel (x, y), com x e y de 0 a 1. A rosquinha fica dentro do círculo
- * central de 80% — a "zona segura" dos ícones "maskable" do Android, que podem
- * ser recortados em círculo. O iPhone arredonda os cantos sozinho.
- */
 function cor(x, y) {
-  const fundo = FUNDO_TOPO.map((c, i) => c + (FUNDO_BASE[i] - c) * y)
-  const dx = x - 0.5
-  const dy = y - 0.5
-  const r = Math.hypot(dx, dy)
-  if (r < 0.2 || r > 0.33) return fundo
-  // Ângulo a partir do topo, no sentido horário, de 0 a 1.
-  const a = (Math.atan2(dx, -dy) / (2 * Math.PI) + 1) % 1
-  let inicio = 0
-  for (const [c, fracao] of FATIAS) {
-    if (a >= inicio + VAO / 2 && a < inicio + fracao - VAO / 2) return c
-    inicio += fracao
+  for (let j = 1; j < linha.length; j++) {
+    const [a, b] = linha[j - 1]
+    const dx = linha[j][0] - a,
+      dy = linha[j][1] - b
+    const t = Math.max(0, Math.min(1, ((x - a) * dx + (y - b) * dy) / (dx * dx + dy * dy)))
+    if (Math.hypot(x - a - t * dx, y - b - t * dy) < 0.036) return MENTA
   }
-  return fundo
+  for (let j = 0; j < 3; j++) {
+    const centro = 0.28 + j * 0.22
+    const topo = 0.653 - j * 0.097
+    if (Math.hypot(x - centro, y - Math.max(topo, Math.min(0.721, y))) < 0.071) return BRANCO
+  }
+  const t = (x + y) / 2
+  return [10 + 2 * t, 43 + 95 * t, 65 + 85 * t]
 }
 
 function desenhar(tamanho) {

@@ -1,6 +1,6 @@
+import { Marca } from '../componentes/BarraTopo'
 import { useState, type ReactNode } from 'react'
 import {
-  ChartNoAxesCombined,
   House,
   Eye,
   EyeOff,
@@ -71,11 +71,7 @@ export function Painel({
       Novo lançamento
     </button>
   )
-  const marca = (
-    <span className="logo-web">
-      <ChartNoAxesCombined />
-    </span>
-  )
+  const marca = <Marca />
   const Privacidade = oculto ? EyeOff : Eye
   const Sincronia = nuvem.status.startsWith('Sincronizado') ? CloudCheck : Cloud
   const navegar = (destino: number) => {

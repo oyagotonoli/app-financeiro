@@ -1,3 +1,4 @@
+import { Cloud } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { cliente, remoto } from '../data/nuvem'
 import { sincronizar, type Base, type Resultado, type Escolha } from '../services/sincronizar'
@@ -7,7 +8,12 @@ import { useServicos } from './contexto'
 import type { Servicos } from '../services'
 
 const chave = 'financeiro.vinculo.v1'
-type Estado = { status: string; email?: string; ocupado?: boolean; escolha?: Exclude<Resultado, { base: Base }> }
+type Estado = {
+  status: string
+  email?: string
+  ocupado?: boolean
+  escolha?: Exclude<Resultado, { base: Base }>
+}
 let estado: Estado = { status: 'Somente local' }
 const ouvintes = new Set<() => void>()
 function avisar(e: Estado) {
@@ -54,7 +60,8 @@ async function atualizar(s: Servicos, escolha?: Escolha) {
       return
     }
     const verificar = () => {
-      if (!ativo || inicio !== geracao || localStorage.getItem(chave) !== marca) throw new Error('Sessão alterada')
+      if (!ativo || inicio !== geracao || localStorage.getItem(chave) !== marca)
+        throw new Error('Sessão alterada')
     }
     verificar()
     const resultado = await sincronizar(
@@ -76,9 +83,15 @@ async function atualizar(s: Servicos, escolha?: Escolha) {
       localStorage.setItem(chave, JSON.stringify(resultado.base))
       avisar({
         email,
-        status: 'Sincronizado · ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+        status:
+          'Sincronizado · ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
       })
-    } else avisar({ email, status: base ? 'Conflito · Revisar versões' : 'Confirmar migração', escolha: resultado })
+    } else
+      avisar({
+        email,
+        status: base ? 'Conflito · Revisar versões' : 'Confirmar migração',
+        escolha: resultado,
+      })
   } catch {
     if (inicio !== geracao && !estado.email) return
     avisar({
@@ -101,7 +114,8 @@ export function useSincronizacao(inicio: boolean, pronto: boolean) {
       timer = window.setTimeout(() => void atualizar(s), 650)
     }
     const cancelar = s.aoMudar(() => {
-      if (estado.email && !estado.ocupado && !estado.escolha) avisar({ ...estado, status: 'Alterações pendentes' })
+      if (estado.email && !estado.ocupado && !estado.escolha)
+        avisar({ ...estado, status: 'Alterações pendentes' })
       agendar()
     })
     const { data } = cliente.auth.onAuthStateChange((evento, sessao) => {
@@ -146,7 +160,10 @@ export function ContaNuvem() {
   if (!cliente)
     return (
       <section className="quadro secao-ajustes">
-        <h2>Sincronização</h2>
+        <h2>
+          <Cloud />
+          Sincronização
+        </h2>
         <p>Somente local. A conexão com a nuvem ainda não foi configurada.</p>
       </section>
     )
@@ -170,7 +187,10 @@ export function ContaNuvem() {
   }
   return (
     <section className="quadro secao-ajustes">
-      <h2>Conta e sincronização</h2>
+      <h2>
+        <Cloud />
+        Conta e sincronização
+      </h2>
       <p role="status">{status}</p>
       {!email ? (
         <form
@@ -220,14 +240,18 @@ export function ContaNuvem() {
                   : 'vazia'}
               </p>
               <p>
-                Escolha a versão completa que deseja manter. Salve a cópia JSON oferecida antes da substituição. Depois,
-                a sincronização será automática.
+                Escolha a versão completa que deseja manter. Salve a cópia JSON oferecida antes da
+                substituição. Depois, a sincronização será automática.
               </p>
               <button className="botao-principal" disabled={ocupado} onClick={() => void escolher('local')}>
                 Usar dados deste aparelho
               </button>
               {escolha.nuvem && (
-                <button className="botao-secundario" disabled={ocupado} onClick={() => void escolher('remoto')}>
+                <button
+                  className="botao-secundario"
+                  disabled={ocupado}
+                  onClick={() => void escolher('remoto')}
+                >
                   Usar dados da nuvem
                 </button>
               )}
@@ -249,7 +273,8 @@ export function ContaNuvem() {
         </>
       )}
       <small>
-        Use apenas em dispositivos pessoais. Os dados locais permanecem acessíveis offline, inclusive após sair.
+        Use apenas em dispositivos pessoais. Os dados locais permanecem acessíveis offline, inclusive após
+        sair.
       </small>
       {erro && <p role="alert">{erro}</p>}
     </section>

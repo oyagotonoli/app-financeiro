@@ -6,6 +6,12 @@ Abra o endereço do GitHub Pages em um computador pessoal. A partir de 940 px de
 
 A base existente permanece no navegador onde foi criada. Antes de conectar aparelhos, abra Ajustes → Fazer backup (JSON) no aparelho com os lançamentos corretos. Guarde o arquivo em local privado. Não apague o aplicativo para atualizar.
 
+## Lançamentos e ajustes
+
+Em Novo lançamento, escolha Débito ou Crédito no cartão do valor. Preencha Detalhes e Movimentação, escolha a repetição e toque em Salvar. A edição usa os mesmos cartões.
+
+Em Ajustes, use os atalhos Conta, Saldo, Datas, Categorias, Backup e Sobre. Datas reúne o dia do salário e os dias de fechamento e vencimento do cartão. No computador, os atalhos ficam à esquerda.
+
 ## Como ler o painel
 
 No iPhone, a barra inferior abre Início, Lançamentos, Agenda, Cartão e Ajustes. No computador, o menu lateral também oferece Recorrências e Relatórios. O olho no cabeçalho desfoca valores no painel. É um recurso visual temporário.
