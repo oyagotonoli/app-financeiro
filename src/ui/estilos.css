@@ -1,16 +1,16 @@
 /* Cores e medidas em variáveis: mudar o tema é trocar estes valores. */
 :root {
-  --fundo: #f1f5f9;
+  --fundo: #f3f6f8;
   --superficie: #ffffff;
-  --texto: #0f172a;
-  --texto-suave: #64748b;
+  --texto: #142f3d;
+  --texto-suave: #566e7c;
   --borda: #e2e8f0;
-  --primaria: #2563eb;
+  --primaria: #09647a;
   --primaria-texto: #ffffff;
   --sucesso: #16a34a;
   --perigo: #dc2626;
   --alerta: #d97706;
-  --raio: 14px;
+  --raio: 20px;
   color-scheme: light dark;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-text-size-adjust: 100%;
@@ -18,12 +18,12 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --fundo: #0b1120;
-    --superficie: #162033;
+    --fundo: #101e26;
+    --superficie: #192c36;
     --texto: #f1f5f9;
     --texto-suave: #94a3b8;
     --borda: #26324a;
-    --primaria: #3b82f6;
+    --primaria: #13768a;
     --sucesso: #4ade80;
     --perigo: #f87171;
     --alerta: #fbbf24;

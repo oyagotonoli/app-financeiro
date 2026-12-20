@@ -14,7 +14,7 @@ import type { UUID } from '../../domain/tipos'
 import type { Dados } from '../../services'
 import { fatiasVisuais } from '../apresentacao'
 import { CartaoFatura } from '../componentes/CartaoFatura'
-import { ListaLancamentos } from '../componentes/ListaLancamentos'
+import { Resumo } from '../componentes/Resumo'
 import { Rosquinha } from '../componentes/Rosquinha'
 import { useServicos } from '../contexto'
 import { atualizarAgora, useNovaVersao } from '../pwa'
@@ -66,7 +66,7 @@ export function TelaInicio({ aba = 0, ir = () => {}, dados, hoje, onNovo, onAbri
   const nuvem = useNuvem()
   const alertas = (
     <>
-      {(nuvem.escolha || (!web && nuvem.email)) && (
+      {(nuvem.escolha || (!web && nuvem.email && !nuvem.status.startsWith('Sincronizado'))) && (
         <button className="alerta alerta-info" onClick={onAjustes}>
           {nuvem.status}
         </button>
@@ -103,83 +103,64 @@ export function TelaInicio({ aba = 0, ir = () => {}, dados, hoje, onNovo, onAbri
       ))}
     </>
   )
+  const [proxima, verProxima] = useState(false)
   const graficos = (
-    <div className="rosquinhas">
-      <Rosquinha
-        titulo={`Agora (até dia ${diaSalario})`}
-        fatias={fatiasVisuais(agora.fatias, mapa, agora.ciclo.fim)}
-        contexto={
-          web ? 'Saldo em conta · ' + formatarReais(saldoCalculado(dados.config, dados.lancamentos)) : undefined
-        }
-        restante={agora.disponivel}
-        rotuloRestante="Disponível"
-      />
-      <Rosquinha
-        titulo={`Próximo salário (dia ${diaSalario})`}
-        fatias={fatiasVisuais(proximo.fatias, mapa, proximo.ciclo.fim)}
-        contexto={web ? 'Salário previsto · ' + formatarReais(proximo.total) : undefined}
-        restante={proximo.livre}
-        rotuloRestante="Livre"
-      />
-    </div>
-  )
-  if (web)
-    return (
-      <Painel
-        aba={aba}
-        ir={ir}
-        dados={dados}
-        hoje={hoje}
-        lista={lista}
-        alertas={alertas}
-        graficos={graficos}
-        onNovo={onNovo}
-        onAbrir={onAbrir}
-        onAjustes={onAjustes}
-        exemplo={dados.lancamentos.length === 0 && <BotaoExemplo />}
-        ciclo={
-          formatarDataCurta(agora.ciclo.inicio) +
-          ' a ' +
-          formatarDataCurta(agora.ciclo.fim) +
-          '/' +
-          agora.ciclo.fim.slice(0, 4)
-        }
-      />
-    )
-  return (
-    <main className="pagina inicio">
-      <header className="cabecalho">
-        <div>
-          <h1>Financeiro</h1>
-          <p className="suave">
-            Ciclo {formatarDataCurta(agora.ciclo.inicio)} a {formatarDataCurta(agora.ciclo.fim)}
-          </p>
+    <section className="quadro distribuicao">
+      <div className="faixa">
+        <h2>Distribuição</h2>
+        <div className="periodos">
+          <button aria-pressed={!proxima} onClick={() => verProxima(false)}>
+            Agora
+          </button>
+          <button aria-pressed={proxima} onClick={() => verProxima(true)}>
+            Próximo
+          </button>
         </div>
-        <button className="botao-icone" onClick={onAjustes} aria-label="Ajustes">
-          ⚙︎
-        </button>
-      </header>
-
-      {alertas}
-      {graficos}
-      <button className="botao-principal" onClick={onNovo}>
-        + Novo lançamento
-      </button>
-
-      <section className="quadro">
-        <h2>Lançamentos do ciclo</h2>
-        <ListaLancamentos
-          lancamentos={lista}
-          categorias={dados.categorias}
-          recorrencias={dados.recorrencias}
-          hoje={hoje}
-          onAbrir={onAbrir}
+      </div>
+      {!proxima ? (
+        <Rosquinha
+          key="agora"
+          titulo={`Agora · até ${formatarDataCurta(agora.ciclo.fim)}`}
+          fatias={fatiasVisuais(agora.fatias, mapa, agora.ciclo.fim)}
+          contexto={'Saldo em conta · ' + formatarReais(saldoCalculado(dados.config, dados.lancamentos))}
+          restante={agora.disponivel}
+          rotuloRestante="Disponível"
         />
-        {dados.lancamentos.length === 0 && <BotaoExemplo />}
-      </section>
-
-      <footer className="rodape suave pequeno">Build: {__BUILD_TIME__}</footer>
-    </main>
+      ) : (
+        <Rosquinha
+          key="proximo"
+          titulo={`Próximo salário (dia ${diaSalario})`}
+          fatias={fatiasVisuais(proximo.fatias, mapa, proximo.ciclo.fim)}
+          contexto={'Salário previsto · ' + formatarReais(proximo.total)}
+          restante={proximo.livre}
+          rotuloRestante="Livre"
+        />
+      )}
+    </section>
+  )
+  return (
+    <Painel
+      web={web}
+      resumo={<Resumo {...{ dados, hoje, agora, proximo, ir, onAjustes }} />}
+      aba={aba}
+      ir={ir}
+      dados={dados}
+      hoje={hoje}
+      lista={lista}
+      alertas={alertas}
+      graficos={graficos}
+      onNovo={onNovo}
+      onAbrir={onAbrir}
+      onAjustes={onAjustes}
+      exemplo={dados.lancamentos.length === 0 && <BotaoExemplo />}
+      ciclo={
+        formatarDataCurta(agora.ciclo.inicio) +
+        ' a ' +
+        formatarDataCurta(agora.ciclo.fim) +
+        '/' +
+        agora.ciclo.fim.slice(0, 4)
+      }
+    />
   )
 }
 

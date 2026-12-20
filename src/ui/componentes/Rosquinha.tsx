@@ -73,15 +73,32 @@ export function Rosquinha({ contexto, titulo, fatias, restante, rotuloRestante }
         )}
       </figcaption>
       <div className="rosquinha-grafico">
-        <svg viewBox="0 0 120 120" role="img" aria-label={`${titulo}: ${rotuloRestante} ${formatarReais(restante)}`}>
+        <svg
+          viewBox="0 0 120 120"
+          role="img"
+          aria-label={`${titulo}: ${rotuloRestante} ${formatarReais(restante)}`}
+        >
           <defs>
-            <pattern id={idListras} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <pattern
+              id={idListras}
+              width="4"
+              height="4"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
               <rect width="4" height="4" fill="#64748b" />
               <rect width="2" height="4" fill="#94a3b8" />
             </pattern>
           </defs>
           {base === 0 && (
-            <circle cx="60" cy="60" r={RAIO} fill="none" strokeWidth={ESPESSURA} style={{ stroke: 'var(--trilha)' }} />
+            <circle
+              cx="60"
+              cy="60"
+              r={RAIO}
+              fill="none"
+              strokeWidth={ESPESSURA}
+              style={{ stroke: 'var(--trilha)' }}
+            />
           )}
           <g transform="rotate(-90 60 60)">
             {desenhos.map(({ f, comprimento, deslocamento }) => (
@@ -118,9 +135,12 @@ export function Rosquinha({ contexto, titulo, fatias, restante, rotuloRestante }
       </div>
       {contexto ? (
         <div className="detalhes-anel">
-          {fatias.map((f) => (
+          {segmentos.map((f) => (
             <div key={f.chave}>
-              <i style={{ background: f.cor }} />
+              <i
+                className={f.listrado ? 'bolinha listrada' : undefined}
+                style={f.listrado ? undefined : { background: f.cor }}
+              />
               {f.rotulo}
               <b>{formatarReais(f.valor)}</b>
             </div>

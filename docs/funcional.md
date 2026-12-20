@@ -8,9 +8,13 @@ A base existente permanece no navegador onde foi criada. Antes de conectar apare
 
 ## Como ler o painel
 
+No iPhone, a barra inferior abre Início, Lançamentos, Agenda, Cartão e Ajustes. No computador, o menu lateral também oferece Recorrências e Relatórios. O olho no cabeçalho desfoca valores no painel. É um recurso visual temporário.
+
+O anel mostra a porcentagem ainda disponível do total do ciclo. O cartão Próximo salário mostra o valor livre após débitos e faturas. Para conferir o salário previsto, escolha Próximo em Distribuição.
+
 | Área | Pergunta que responde | Ação |
 | --- | --- | --- |
-| Dashboard | Quanto posso gastar até o salário e quanto sobrará do próximo? | Consulte as duas rosquinhas, os cinco últimos realizados do ciclo e os cinco primeiros eventos pendentes. |
+| Visão do ciclo | Quanto posso gastar até o salário e quanto sobrará do próximo? | Alterne entre Agora e Próximo e consulte o gráfico, os cinco últimos realizados do ciclo e os cinco primeiros eventos pendentes. |
 | Lançamentos | Onde está um gasto, inclusive fora do ciclo? | Busque pela descrição. Abra a linha para editar, confirmar, repetir hoje ou excluir. |
 | Agenda | O que está pendente? | Veja atrasados, previstos, fechamento e vencimento. Uma previsão abre o lançamento. Uma data de fatura abre Faturas. |
 | Faturas | O que compõe cada cobrança? | Expanda a data de vencimento. Use Pagar quando a fatura estiver fechada e pendente. |

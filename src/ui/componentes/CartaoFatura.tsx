@@ -23,7 +23,12 @@ export function CartaoFatura({ fatura, hoje }: { fatura: ResumoFatura; hoje: str
     setSalvando(true)
     setErro(null)
     try {
-      await servicos.lancamentos.pagarFatura({ cartaoId: fatura.cartaoId, competencia: fatura.competencia, valor, data })
+      await servicos.lancamentos.pagarFatura({
+        cartaoId: fatura.cartaoId,
+        competencia: fatura.competencia,
+        valor,
+        data,
+      })
     } catch (e) {
       setErro(e instanceof ErroValidacao ? e.mensagens.join(' ') : String(e))
       setSalvando(false)
@@ -37,7 +42,8 @@ export function CartaoFatura({ fatura, hoje }: { fatura: ResumoFatura; hoje: str
           <strong>Fatura de {mes}</strong> fechada
           <br />
           <span className="suave pequeno">
-            {formatarReais(fatura.total)} · vence {formatarDataCurta(fatura.vencimento)}
+            <span className="montante">{formatarReais(fatura.total)}</span> · vence{' '}
+            {formatarDataCurta(fatura.vencimento)}
           </span>
         </span>
         {!aberto && (

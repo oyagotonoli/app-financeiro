@@ -6,7 +6,7 @@ Um build Vite/React/TypeScript atende iPhone e desktop. O GitHub Pages hospeda o
 
 | Camada | Responsabilidade |
 | --- | --- |
-| src/ui/telas/TelaInicio.tsx e Painel.tsx | Seleção responsiva, navegação e apresentação dos mesmos cálculos. |
+| src/ui/telas/TelaInicio.tsx e Painel.tsx | Painel compartilhado com navegação inferior abaixo de 940 px e lateral a partir de 940 px. Resumo.tsx apresenta os cálculos de saldo, ciclo e fatura. Rosquinha.tsx exibe o período selecionado. |
 | src/domain | Datas locais AAAA-MM-DD, centavos inteiros, ciclo, saldo, fatura, rosquinhas, recorrências e agenda. |
 | src/services | Casos de uso, backup, validação de cópias e decisão de sincronização. |
 | src/data | Repositórios local e memória, cliente Supabase e operações condicionais. |

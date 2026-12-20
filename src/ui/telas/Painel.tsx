@@ -1,5 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import {
+  ChartNoAxesCombined,
+  House,
+  Eye,
+  EyeOff,
+  CloudCheck,
   LayoutDashboard,
   List,
   CalendarDays,
@@ -22,9 +27,11 @@ import { ListaLancamentos } from '../componentes/ListaLancamentos'
 import { useNuvem } from '../sincronizacao'
 import '../painel.css'
 
-const abas = ['Dashboard', 'Lançamentos', 'Agenda', 'Faturas', 'Recorrências', 'Relatórios']
+const abas = ['Visão do ciclo', 'Lançamentos', 'Agenda', 'Faturas', 'Recorrências', 'Relatórios']
 const icones = [LayoutDashboard, List, CalendarDays, CreditCard, Repeat, ChartColumn]
 type Props = {
+  web: boolean
+  resumo: ReactNode
   aba: number
   ir: (n: number) => void
   dados: Dados
@@ -40,6 +47,8 @@ type Props = {
 }
 
 export function Painel({
+  web,
+  resumo,
   aba,
   ir,
   dados,
@@ -54,7 +63,25 @@ export function Painel({
   exemplo,
 }: Props) {
   const [busca, filtrar] = useState('')
+  const [oculto, ocultar] = useState(false)
   const nuvem = useNuvem()
+  const novo = (
+    <button className="botao-pequeno novo" onClick={onNovo}>
+      <Plus />
+      Novo lançamento
+    </button>
+  )
+  const marca = (
+    <span className="logo-web">
+      <ChartNoAxesCombined />
+    </span>
+  )
+  const Privacidade = oculto ? EyeOff : Eye
+  const Sincronia = nuvem.status.startsWith('Sincronizado') ? CloudCheck : Cloud
+  const navegar = (destino: number) => {
+    ir(destino)
+    window.scrollTo(0, 0)
+  }
   const eventos = agenda(hoje, dados.lancamentos, dados.cartoes)
   const recentes = lista.filter((l) => l.status === 'realizado').slice(0, 5)
   const linhas = (itens: Lancamento[]) =>
@@ -74,14 +101,15 @@ export function Painel({
       <div className="faixa">
         <h2>Agenda</h2>
         {!aba && (
-          <button className="botao-texto" onClick={() => ir(2)}>
+          <button className="botao-texto" onClick={() => navegar(2)}>
             Ver agenda →
           </button>
         )}
       </div>
       {!eventos.length && <p className="suave">Sem compromissos pendentes.</p>}
       {(aba ? eventos : eventos.slice(0, 5)).map((e, i) => (
-        <button key={i} className="evento" onClick={() => (e.id ? onAbrir(e.id) : ir(3))}>
+        <button key={i} className="evento" onClick={() => (e.id ? onAbrir(e.id) : navegar(3))}>
+          <i>{e.id ? <CalendarDays /> : <CreditCard />}</i>
           <span>
             <small className={e.data < hoje ? 'vencido' : 'suave'}>
               {e.data < hoje ? 'Atrasado · ' : ''}
@@ -95,61 +123,87 @@ export function Painel({
     </section>
   )
   return (
-    <div className="web">
-      <aside>
-        <strong>
-          <span className="logo-web" />
-          Financeiro
-        </strong>
-        {abas.map((nome, i) => {
-          const Icone = icones[i]!
-          return (
-            <button key={nome} aria-pressed={aba === i} onClick={() => ir(i)}>
+    <div className={web ? 'web' : 'web compacto'}>
+      {web ? (
+        <aside>
+          <strong>
+            {marca}
+            Financeiro
+          </strong>
+          {abas.map((nome, i) => {
+            const Icone = icones[i]!
+            return (
+              <button key={nome} aria-pressed={aba === i} onClick={() => navegar(i)}>
+                <Icone />
+                {nome}
+              </button>
+            )
+          })}
+          <button onClick={onAjustes}>
+            <Settings />
+            Ajustes
+          </button>
+          <small>Conta pessoal</small>
+        </aside>
+      ) : (
+        <nav aria-label="Navegação inferior">
+          {[House, List, CalendarDays, CreditCard, Settings].map((Icone, i) => (
+            <button
+              key={i}
+              aria-current={aba === i ? 'page' : undefined}
+              onClick={i === 4 ? onAjustes : () => navegar(i)}
+            >
               <Icone />
-              {nome}
+              {['Início', 'Lançamentos', 'Agenda', 'Cartão', 'Ajustes'][i]}
             </button>
-          )
-        })}
-        <button onClick={onAjustes}>
-          <Settings />
-          Ajustes
-        </button>
-        <small>Conta pessoal</small>
-      </aside>
-      <main>
+          ))}
+        </nav>
+      )}
+      <main className={oculto ? 'privado' : ''}>
         <header className="faixa">
           <div>
-            <h1>{aba ? abas[aba] : 'Visão do ciclo'}</h1>
+            <h1>
+              {!web && marca}
+              {aba ? abas[aba] : web ? 'Visão do ciclo' : 'Financeiro'}
+            </h1>
             <span className="suave">
-              {aba === 0 || aba === 5 ? ciclo : 'Todos os ciclos'} · Hoje, {formatarDataCurta(hoje)}
+              {aba === 0 || aba === 5 ? ciclo : 'Todos os ciclos'}
+              {web && ' · Hoje, ' + formatarDataCurta(hoje)}
             </span>
           </div>
-          <button className="botao-texto" onClick={onAjustes}>
-            <Cloud />
-            {nuvem.status}
+          <button className="botao-texto" title={nuvem.status} aria-label={nuvem.status} onClick={onAjustes}>
+            <Sincronia />
+            {web && nuvem.status}
           </button>
-          <button className="botao-pequeno" onClick={onNovo}>
-            <Plus />
-            Novo lançamento
+          <button
+            className="botao-texto"
+            aria-label={oculto ? 'Mostrar valores' : 'Ocultar valores'}
+            onClick={() => ocultar(!oculto)}
+          >
+            <Privacidade />
           </button>
+          {web && novo}
         </header>
+        {!web && aba !== 0 && novo}
         {aba === 0 && (
           <>
+            {resumo}
             {alertas}
-            {graficos}
+            {!web && novo}
             <div className="colunas">
-              <section className="quadro">
-                <div className="faixa">
-                  <h2>Últimos lançamentos</h2>
-                  <button className="botao-texto" onClick={() => ir(1)}>
-                    Ver todos →
-                  </button>
-                </div>
-                {linhas(recentes)}
-                {exemplo}
-              </section>
+              {graficos}
               {painelAgenda}
             </div>
+            <section className="quadro">
+              <div className="faixa">
+                <h2>Últimos lançamentos</h2>
+                <button className="botao-texto" onClick={() => navegar(1)}>
+                  Ver todos →
+                </button>
+              </div>
+              {linhas(recentes)}
+              {exemplo}
+            </section>
           </>
         )}
         {aba === 1 && (
@@ -160,7 +214,9 @@ export function Painel({
             </label>
             {linhas(
               ordenarMaisRecentes(
-                dados.lancamentos.filter((l) => l.descricao.toLowerCase().includes(busca.trim().toLowerCase())),
+                dados.lancamentos.filter((l) =>
+                  l.descricao.toLowerCase().includes(busca.trim().toLowerCase()),
+                ),
               ),
             )}
             {exemplo}
@@ -178,7 +234,8 @@ export function Painel({
                 .map((f) => (
                   <details key={chaveFatura(f)}>
                     <summary>
-                      {f.vencimento.split('-').reverse().join('/')} · {statusFatura(f, hoje)} · {reais(f.total)}
+                      {f.vencimento.split('-').reverse().join('/')} · {statusFatura(f, hoje)} ·{' '}
+                      {reais(f.total)}
                     </summary>
                     {linhas(f.lancamentos)}
                   </details>
@@ -222,7 +279,7 @@ export function Painel({
                   </details>
                 )
               })}
-              <p className="suave">
+              <p className="suave montante">
                 Saldo calculado em conta · {reais(saldoCalculado(dados.config, dados.lancamentos))}
               </p>
             </section>
