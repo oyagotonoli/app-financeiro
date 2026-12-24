@@ -68,7 +68,7 @@ export function Resumo({ dados, hoje, agora, proximo, ir, onAjustes }: Props) {
         </div>
         <div
           className="anel"
-          style={{ backgroundImage: `conic-gradient(#71ebd2 ${percentual}%, #ffffff2b 0)` }}
+          style={{ backgroundImage: `conic-gradient(#a2efbc ${percentual}%, #ffffff2b 0)` }}
         >
           <span>{agora.total > 0 ? percentual + '%' : '—'}</span>
         </div>

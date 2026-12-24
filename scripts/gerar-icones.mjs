@@ -10,8 +10,8 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { deflateSync } from 'node:zlib'
 
 // Traços arredondados, dentro da área segura para recorte circular.
-const MENTA = [112, 243, 208]
-const BRANCO = [250, 255, 255]
+const MENTA = [162, 239, 188]
+const BRANCO = [255, 255, 255]
 const linha = [
   [0.222, 0.478],
   [0.399, 0.317],
@@ -32,7 +32,7 @@ function cor(x, y) {
     if (Math.hypot(x - centro, y - Math.max(topo, Math.min(0.721, y))) < 0.071) return BRANCO
   }
   const t = (x + y) / 2
-  return [10 + 2 * t, 43 + 95 * t, 65 + 85 * t]
+  return [10 + 24 * t, 56 + 60 * t, 40 + 39 * t]
 }
 
 function desenhar(tamanho) {

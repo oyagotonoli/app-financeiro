@@ -5,8 +5,9 @@
   font-size: 14px;
 }
 .web aside {
-  background: #0e3243;
-  color: #e0ebff;
+  background: var(--superficie);
+  border-right: 1px solid var(--borda);
+  color: var(--primaria);
   padding: 30px 12px;
   display: flex;
   flex-direction: column;
@@ -32,8 +33,8 @@
   width: 35px;
   height: 35px;
   border-radius: 12px;
-  background: #def4f2;
-  color: #08675f;
+  background: var(--pastel);
+  color: var(--primaria);
 }
 
 .web aside button {
@@ -46,10 +47,10 @@
   font-size: 14px;
 }
 .web aside button:hover {
-  background: #ffffff15;
+  background: var(--pastel);
 }
 .web aside button[aria-pressed='true'] {
-  background: #ffffff21;
+  background: var(--primaria);
   color: white;
   font-weight: 600;
 }
@@ -83,14 +84,6 @@
 .web .botao-texto {
   font-size: 14px;
 }
-@media (prefers-color-scheme: dark) {
-  .web .botao-texto {
-    color: #92b8ff;
-  }
-  .web .rosquinha.rosquinha {
-    --trilha: #108895;
-  }
-}
 .web .colunas {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -103,7 +96,7 @@
   align-content: start;
   gap: 12px;
   padding: 10px 0 0;
-  --trilha: #108895;
+  --trilha: #21734c;
 }
 .web .rosquinha-titulo {
   display: block;
@@ -159,10 +152,6 @@
   flex: 1;
   overflow-wrap: anywhere;
 }
-.evento i {
-  background: #eeebff;
-  color: #6550ca;
-}
 .evento small {
   display: block;
   margin-bottom: 4px;
@@ -212,7 +201,7 @@
 }
 .web .quadro {
   border: none;
-  box-shadow: 0 2px 8px #17365108;
+  box-shadow: 0 2px 8px #103d2710;
 }
 .web .colunas {
   align-items: start;
@@ -226,7 +215,7 @@
 .periodos button {
   min-height: 44px;
   font-weight: 600;
-  color: light-dark(#09647a, #78e3e4);
+  color: var(--primaria);
 }
 .disponivel {
   display: flex;
@@ -249,7 +238,7 @@
   color: #ffaaaa;
 }
 .disponivel small {
-  color: #cbe9ee;
+  color: #daf3e5;
 }
 .anel {
   width: 96px;
@@ -265,7 +254,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #0b5669;
+  background: var(--primaria);
   font-size: 19px;
   font-weight: 650;
 }
@@ -297,18 +286,6 @@ button.indicador:hover {
 }
 .indicador small {
   font-size: 12px;
-}
-.indicador:nth-child(2) i {
-  background: #ffefde;
-  color: #a14b15;
-}
-.indicador:nth-child(3) i {
-  background: #efeafe;
-  color: #684bb4;
-}
-.indicador:nth-child(4) i {
-  background: #e2eeff;
-  color: #285fa7;
 }
 .periodos button {
   cursor: pointer;
@@ -427,7 +404,7 @@ button.indicador:hover {
   color: var(--texto-suave);
 }
 .compacto nav [aria-current] {
-  color: light-dark(#09647a, #78e3e4);
+  color: var(--primaria);
   font-weight: 700;
 }
 .compacto nav svg,

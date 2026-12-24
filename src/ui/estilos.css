@@ -1,36 +1,25 @@
 /* Cores e medidas em variáveis: mudar o tema é trocar estes valores. */
 :root {
   --gradiente:
-    radial-gradient(ellipse at 100% 120%, #138d95, transparent 68%), linear-gradient(110deg, #0c3145, #09647a);
-  --fundo: #f3f6f8;
+    radial-gradient(ellipse at 100% 120%, #22744f, transparent 68%), linear-gradient(110deg, #0a3828, #11553b);
+  --fundo: #f5f8f6;
   --superficie: #ffffff;
-  --texto: #142f3d;
-  --texto-suave: #566e7c;
-  --borda: #e2e8f0;
-  --primaria: #09647a;
+  --texto: #152e24;
+  --texto-suave: #50665b;
+  --borda: #d7e3dc;
+  --primaria: #11553b;
   --primaria-texto: #ffffff;
-  --sucesso: #16a34a;
-  --perigo: #dc2626;
-  --alerta: #d97706;
+  --sucesso: #167144;
+  --perigo: #bc2533;
+  --alerta: #925000;
+  --tinta: var(--primaria);
+  --pastel: #e1f2e7;
   --raio: 20px;
-  color-scheme: light dark;
+  color-scheme: light;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-text-size-adjust: 100%;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fundo: #101e26;
-    --superficie: #192c36;
-    --texto: #f1f5f9;
-    --texto-suave: #94a3b8;
-    --borda: #26324a;
-    --primaria: #13768a;
-    --sucesso: #4ade80;
-    --perigo: #f87171;
-    --alerta: #fbbf24;
-  }
-}
 
 * {
   box-sizing: border-box;
@@ -278,9 +267,7 @@ button:disabled {
   cursor: pointer;
 }
 .pagina:is(.formulario, .ajustes) {
-  --link: light-dark(#09647a, #78e3e4);
-  --tinta: #08675f;
-  --pastel: #def4f2;
+  --link: var(--primaria);
   max-width: 610px;
   line-height: 1.4;
 }
@@ -289,7 +276,7 @@ button:disabled {
   border: none;
   background: var(--superficie);
   border-radius: var(--raio);
-  box-shadow: 0 2px 8px #17365108;
+  box-shadow: 0 2px 8px #103d2710;
   padding: 18px;
   min-width: 0;
 }
@@ -328,28 +315,6 @@ button:disabled {
   background: var(--pastel);
   flex: none;
 }
-.bloco-form:nth-of-type(2),
-.ajustes #conta,
-.painel-ajustes nav button:first-child {
-  --tinta: #285fa7;
-  --pastel: #e2eeff;
-}
-.ajustes #datas,
-.painel-ajustes nav button:nth-child(3),
-.formulario .repeticao {
-  --tinta: #684bb4;
-  --pastel: #efeafe;
-}
-.ajustes #categorias,
-.painel-ajustes nav button:nth-child(4) {
-  --tinta: #a14b15;
-  --pastel: #ffefde;
-}
-.ajustes #sobre,
-.painel-ajustes nav button:last-child {
-  --tinta: #475872;
-  --pastel: #e9eef4;
-}
 .formulario .valor-destaque,
 .ajustes .cartao-resumo.sem-borda {
   background: var(--gradiente);
@@ -367,7 +332,7 @@ button:disabled {
 }
 .valor-destaque > span,
 .ajustes .cartao-resumo .suave {
-  color: #d2edf1;
+  color: #daf3e5;
   font-size: 14px;
 }
 .valor-destaque .campo-valor {
@@ -377,11 +342,11 @@ button:disabled {
   border: none;
   padding: 3px;
   font-size: clamp(27px, 8vw, 38px);
-  caret-color: #71ebd2;
+  caret-color: #a2efbc;
   min-width: 0;
 }
 .valor-destaque .campo-valor:focus {
-  outline: 2px solid #71ebd2;
+  outline: 2px solid #a2efbc;
   outline-offset: 1px;
   border-radius: 12px;
 }
@@ -390,7 +355,7 @@ button:disabled {
   margin-bottom: 6px;
 }
 .valor-destaque .segmentado button.ativo {
-  color: #0c3747;
+  color: var(--primaria);
   background: white;
 }
 .ajustes .cartao-resumo strong {
@@ -648,14 +613,9 @@ form {
 /* ---------- Rosquinhas (4.1) ---------- */
 
 :root {
-  --trilha: #e2e8f0; /* cor do "disponível/livre": o espaço que sobra no anel */
+  --trilha: #d7e3dc; /* cor do "disponível/livre": o espaço que sobra no anel */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --trilha: #2a3a55;
-  }
-}
 
 .rosquinhas {
   display: grid;
