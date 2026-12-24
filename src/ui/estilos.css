@@ -3,6 +3,8 @@
   --gradiente:
     radial-gradient(ellipse at 100% 120%, #22744f, transparent 68%), linear-gradient(110deg, #0a3828, #11553b);
   --fundo: #f5f8f6;
+  --folga-topo: 20px;
+  --topo: calc(env(safe-area-inset-top, 0px) + var(--folga-topo));
   --superficie: #ffffff;
   --texto: #152e24;
   --texto-suave: #50665b;
@@ -59,11 +61,17 @@ textarea {
 
 /* ---------- Página ---------- */
 
+@media (max-width: 939px) {
+  :root {
+    --folga-topo: 36px;
+  }
+}
+
 .pagina {
   /* Respeita o "notch" e a barra inferior do iPhone */
   /* Altura da barra de status do iPhone (relógio, bateria) MAIS uma folga, para
      o título não ficar colado nela. Fora do iPhone, o env() vale 0. */
-  padding: calc(env(safe-area-inset-top, 0px) + 20px) 16px calc(env(safe-area-inset-bottom, 0px) + 24px);
+  padding: var(--topo) 16px calc(env(safe-area-inset-bottom, 0px) + 24px);
   max-width: 520px;
   margin: 0 auto;
   display: flex;
@@ -246,8 +254,8 @@ button:disabled {
   z-index: 2;
   top: 0;
   background: var(--fundo);
-  margin-top: calc(-12px - env(safe-area-inset-top, 0px));
-  padding: calc(12px + env(safe-area-inset-top, 0px)) 0;
+  margin-top: calc(0px - var(--topo));
+  padding: var(--topo) 0 12px;
 }
 .marca-app {
   border-radius: 12px;
@@ -383,7 +391,7 @@ button:disabled {
   font-size: 14px;
 }
 .ajustes .grupos-ajustes > * {
-  scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 80px);
+  scroll-margin-top: calc(var(--topo) + 64px);
 }
 .painel-ajustes nav {
   display: grid;
